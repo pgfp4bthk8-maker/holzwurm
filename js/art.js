@@ -1,0 +1,555 @@
+// Selbst gezeichnete Grafiken als SVG-Text: Hugo, Werkzeuge, Bilder zu den Bauschritten.
+// Einheitlicher Stil: dicke braune Umrisse, flache warme Farben.
+// Werkzeuge: Zeichenfläche 100 × 100. Szenen: 200 × 140. Hugo: 120 × 120.
+
+const C = {
+  line: '#5b3a1e',
+  wood: '#efcb94',
+  woodD: '#d3a062',
+  woodDD: '#a8743c',
+  hard: '#c98f55',
+  ply: '#ead7a8',
+  metal: '#c9d0d6',
+  metalD: '#8b959d',
+  red: '#d2553f',
+  yellow: '#f1c232',
+  green: '#6aa84f',
+  greenD: '#4b7d3a',
+  blue: '#4a86c5',
+  dark: '#3a2414',
+  water: '#9fd3ea',
+  sky: '#e3f2f8',
+  bamboo: '#d8c477',
+  bambooD: '#b49f4f',
+  paper: '#e0b263',
+  skin: '#f4c08e',
+  bark: '#8a5a33',
+};
+
+const S = `stroke="${C.line}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const S1 = `stroke="${C.line}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"`;
+
+function svg(vb, label, inner) {
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${inner}</svg>`;
+}
+
+// ---------- Bausteine ----------
+
+function grain(x, y, w, h) {
+  let out = '';
+  const n = Math.max(1, Math.round(h / 13));
+  for (let i = 1; i <= n; i++) {
+    const yy = y + (h * i) / (n + 1);
+    const a = x + w * 0.1;
+    const b = x + w * 0.9;
+    const m = (a + b) / 2;
+    out += `<path d="M${a} ${yy} Q${(a + m) / 2} ${yy - 3} ${m} ${yy} T${b} ${yy}" fill="none" stroke="${C.woodD}" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+  return out;
+}
+
+function grainV(x, y, w, h) {
+  let out = '';
+  const n = Math.max(1, Math.round(w / 15));
+  for (let i = 1; i <= n; i++) {
+    const xx = x + (w * i) / (n + 1);
+    const a = y + h * 0.08;
+    const b = y + h * 0.92;
+    const m = (a + b) / 2;
+    out += `<path d="M${xx} ${a} Q${xx - 3} ${(a + m) / 2} ${xx} ${m} T${xx} ${b}" fill="none" stroke="${C.woodD}" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+  return out;
+}
+
+function board(x, y, w, h, fill = C.wood, vertical = false) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fill}" ${S}/>` +
+    (vertical ? grainV(x, y, w, h) : grain(x, y, w, h));
+}
+
+function dashed(x1, y1, x2, y2, color = C.line) {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.2" stroke-dasharray="6 5" stroke-linecap="round"/>`;
+}
+
+function cross(x, y, r = 6, color = C.red) {
+  return `<path d="M${x - r} ${y - r} L${x + r} ${y + r} M${x + r} ${y - r} L${x - r} ${y + r}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+}
+
+function label(x, y, text, size = 13) {
+  return `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${C.line}" text-anchor="middle" font-family="ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif">${text}</text>`;
+}
+
+// Maßpfeil mit Spitzen an beiden Enden
+function measure(x1, y1, x2, y2, text, tx, ty) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  const head = (x, y, a) => {
+    const l = 7;
+    const p1 = [x - l * Math.cos(a - 0.5), y - l * Math.sin(a - 0.5)];
+    const p2 = [x - l * Math.cos(a + 0.5), y - l * Math.sin(a + 0.5)];
+    return `<path d="M${p1[0]} ${p1[1]} L${x} ${y} L${p2[0]} ${p2[1]}" fill="none" stroke="${C.greenD}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  };
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.greenD}" stroke-width="2.4" stroke-linecap="round"/>` +
+    head(x2, y2, ang) + head(x1, y1, ang + Math.PI) + (text ? label(tx, ty, text) : '');
+}
+
+// Bewegungspfeil hin und her
+function motion(x1, x2, y) {
+  return measure(x1, y, x2, y, '', 0, 0);
+}
+
+function pencil(x, y, ang) {
+  return `<g transform="translate(${x} ${y}) rotate(${ang})">
+    <rect x="14" y="-5" width="44" height="10" fill="${C.green}" ${S}/>
+    <rect x="58" y="-5" width="7" height="10" rx="2" fill="#f2a3a3" ${S}/>
+    <polygon points="0,0 14,-5 14,5" fill="${C.wood}" ${S}/>
+    <polygon points="0,0 4.5,-1.6 4.5,1.6" fill="${C.line}"/>
+  </g>`;
+}
+
+function goggles(x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <circle cx="24" cy="18" r="22" fill="#fff" ${S}/>
+    <path d="M4 18 L44 18" stroke="${C.line}" stroke-width="3" stroke-linecap="round"/>
+    <rect x="7" y="10" width="15" height="15" rx="6" fill="#bfe3f2" ${S}/>
+    <rect x="26" y="10" width="15" height="15" rx="6" fill="#bfe3f2" ${S}/>
+  </g>`;
+}
+
+function flower(x, y, color) {
+  let petals = '';
+  for (let i = 0; i < 5; i++) {
+    const a = (i * 2 * Math.PI) / 5;
+    petals += `<circle cx="${x + 5 * Math.cos(a)}" cy="${y + 5 * Math.sin(a)}" r="4.2" fill="${color}" ${S1}/>`;
+  }
+  return `<path d="M${x} ${y + 4} Q${x - 3} ${y + 14} ${x} ${y + 26}" fill="none" stroke="${C.greenD}" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="${x + 5}" cy="${y + 17}" rx="5" ry="2.6" fill="${C.green}" transform="rotate(-30 ${x + 5} ${y + 17})" ${S1}/>
+    ${petals}<circle cx="${x}" cy="${y}" r="3.2" fill="${C.yellow}" ${S1}/>`;
+}
+
+function bee(x, y) {
+  return `<g transform="translate(${x} ${y})">
+    <ellipse cx="-3" cy="-9" rx="7" ry="5" fill="#fff" opacity="0.9" transform="rotate(-25 -3 -9)" ${S1}/>
+    <ellipse cx="5" cy="-9" rx="7" ry="5" fill="#fff" opacity="0.9" transform="rotate(25 5 -9)" ${S1}/>
+    <ellipse cx="0" cy="0" rx="11" ry="7.5" fill="${C.yellow}" ${S}/>
+    <path d="M-3 -7 L-3 7 M3 -7 L3 7" stroke="${C.line}" stroke-width="2.6"/>
+    <circle cx="8" cy="-1" r="1.6" fill="${C.line}"/>
+  </g>`;
+}
+
+function sun(x, y, r = 14) {
+  let rays = '';
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    rays += `<line x1="${x + (r + 4) * Math.cos(a)}" y1="${y + (r + 4) * Math.sin(a)}" x2="${x + (r + 10) * Math.cos(a)}" y2="${y + (r + 10) * Math.sin(a)}" stroke="${C.yellow}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  return rays + `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.yellow}" ${S}/>`;
+}
+
+// ---------- Werkzeuge (100 × 100) ----------
+
+const TOOL = {
+  zollstock() {
+    let ticks = '';
+    for (let i = 1; i < 17; i++) {
+      const x = 6 + i * 5.2;
+      ticks += `<line x1="${x}" y1="30" x2="${x}" y2="${i % 2 ? 35 : 39}" stroke="${C.line}" stroke-width="1.4"/>`;
+    }
+    return `<rect x="6" y="30" width="88" height="16" rx="2" fill="${C.yellow}" ${S}/>${ticks}
+      <circle cx="28" cy="40" r="2.4" fill="${C.metalD}"/><circle cx="50" cy="40" r="2.4" fill="${C.metalD}"/><circle cx="72" cy="40" r="2.4" fill="${C.metalD}"/>
+      ${pencil(82, 78, 200)}`;
+  },
+  winkel() {
+    let ticks = '';
+    for (let x = 40; x <= 84; x += 6) ticks += `<line x1="${x}" y1="62" x2="${x}" y2="${x % 12 ? 66 : 69}" stroke="${C.line}" stroke-width="1.4"/>`;
+    return `<rect x="32" y="62" width="56" height="13" fill="${C.metal}" ${S}/>${ticks}
+      <rect x="16" y="14" width="17" height="70" rx="3" fill="${C.woodD}" ${S}/>
+      <circle cx="24.5" cy="30" r="2.2" fill="${C.metalD}"/><circle cx="24.5" cy="52" r="2.2" fill="${C.metalD}"/>`;
+  },
+  zwinge() {
+    return `<rect x="20" y="10" width="8" height="80" fill="${C.metal}" ${S}/>
+      <rect x="20" y="10" width="56" height="11" rx="2" fill="${C.metalD}" ${S}/>
+      <rect x="60" y="21" width="15" height="6" fill="${C.metalD}" ${S}/>
+      <rect x="20" y="60" width="50" height="11" rx="2" fill="${C.metalD}" ${S}/>
+      <rect x="58" y="40" width="5" height="20" fill="${C.metal}" ${S}/>
+      <rect x="53" y="36" width="15" height="6" fill="${C.metalD}" ${S}/>
+      <rect x="52" y="71" width="17" height="22" rx="6" fill="${C.red}" ${S}/>`;
+  },
+  saege() {
+    let t = '';
+    for (let x = 72; x > 8; x -= 4) t += ` L${x - 2} 68 L${x - 4} 64`;
+    return `<path d="M8 46 L72 46 L72 64${t} Z" fill="${C.metal}" ${S}/>
+      <rect x="6" y="40" width="68" height="8" rx="2" fill="${C.metalD}" ${S}/>
+      <rect x="70" y="34" width="25" height="38" rx="11" fill="${C.red}" ${S}/>
+      <rect x="77" y="44" width="11" height="17" rx="5.5" fill="#fbf6ec" ${S}/>`;
+  },
+  schleifpapier() {
+    let dots = '';
+    const pts = [[22, 28], [34, 24], [46, 34], [30, 40], [58, 28], [52, 44], [20, 46], [40, 50]];
+    for (const [x, y] of pts) dots += `<circle cx="${x}" cy="${y}" r="1.4" fill="#a87a36"/>`;
+    return `<g transform="rotate(-12 50 50)"><rect x="12" y="18" width="56" height="42" fill="${C.paper}" ${S}/>${dots}</g>
+      <rect x="22" y="70" width="68" height="9" fill="${C.paper}" ${S}/>
+      <rect x="24" y="48" width="64" height="24" rx="6" fill="${C.woodD}" ${S}/>`;
+  },
+  handbohrer() {
+    return `<rect x="40" y="4" width="20" height="16" rx="8" fill="${C.woodD}" ${S}/>
+      <rect x="47" y="20" width="6" height="48" fill="${C.metalD}" ${S}/>
+      <rect x="22" y="38" width="22" height="10" rx="5" fill="${C.woodD}" ${S}/>
+      <circle cx="66" cy="44" r="16" fill="${C.metal}" ${S}/>
+      <circle cx="66" cy="44" r="10" fill="none" stroke="${C.metalD}" stroke-width="2"/>
+      <line x1="66" y1="44" x2="82" y2="60" stroke="${C.line}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="84" cy="62" r="5.5" fill="${C.red}" ${S}/>
+      <rect x="44" y="66" width="12" height="10" rx="2" fill="${C.dark}" ${S}/>
+      <line x1="50" y1="76" x2="50" y2="96" stroke="${C.metalD}" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M47.5 80 L52.5 83 M47.5 86 L52.5 89" stroke="${C.line}" stroke-width="1.2"/>`;
+  },
+  akkubohrer() {
+    return `<path d="M34 46 L54 46 L58 80 L38 80 Z" fill="${C.blue}" ${S}/>
+      <rect x="26" y="78" width="38" height="14" rx="3" fill="#4a4a4a" ${S}/>
+      <rect x="12" y="22" width="60" height="27" rx="11" fill="${C.blue}" ${S}/>
+      <path d="M24 30 L24 41 M30 30 L30 41" stroke="${C.line}" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="53" y="50" width="6" height="11" rx="2" fill="${C.red}" ${S}/>
+      <rect x="72" y="28" width="13" height="15" rx="3" fill="#555" ${S}/>
+      <line x1="85" y1="35.5" x2="98" y2="35.5" stroke="${C.metalD}" stroke-width="3.5" stroke-linecap="round"/>`;
+  },
+  hammer() {
+    return `<rect x="44" y="30" width="12" height="62" rx="5" fill="${C.woodD}" ${S}/>
+      <path d="M74 14 Q92 16 95 34 Q86 26 74 30 Z" fill="${C.metalD}" ${S}/>
+      <rect x="14" y="13" width="62" height="19" rx="3" fill="${C.metalD}" ${S}/>
+      <rect x="8" y="15" width="8" height="15" rx="2" fill="${C.metal}" ${S}/>
+      <line x1="22" y1="62" x2="22" y2="88" stroke="${C.metalD}" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="16" y1="61" x2="28" y2="61" stroke="${C.line}" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="78" y1="66" x2="78" y2="90" stroke="${C.metalD}" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="72" y1="65" x2="84" y2="65" stroke="${C.line}" stroke-width="3.2" stroke-linecap="round"/>`;
+  },
+  leim() {
+    return `<polygon points="45,30 55,30 52,10 48,10" fill="#f08a3c" ${S}/>
+      <path d="M34 40 Q50 22 66 40 Z" fill="#fff" ${S}/>
+      <rect x="30" y="38" width="40" height="54" rx="10" fill="#fff" ${S}/>
+      <rect x="30" y="54" width="40" height="20" fill="#f08a3c" ${S}/>
+      <path d="M50 58 Q55 64 50 69 Q45 64 50 58 Z" fill="#fff"/>
+      <path d="M62 10 Q66 16 62 20 Q58 16 62 10 Z" fill="#fff" ${S1}/>`;
+  },
+};
+
+function tool(id, x, y, s, rot = 0) {
+  return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${rot} 50 50)">${TOOL[id]()}</g>`;
+}
+
+// ---------- Hugo, der Holzwurm (120 × 120) ----------
+
+function hugoInner({ withGoggles = false } = {}) {
+  return `${board(8, 96, 104, 16)}
+    <circle cx="23" cy="89" r="9" fill="${C.skin}" ${S}/>
+    <circle cx="37" cy="87" r="11" fill="${C.skin}" ${S}/>
+    <circle cx="53" cy="81" r="13" fill="${C.skin}" ${S}/>
+    <circle cx="74" cy="56" r="26" fill="${C.skin}" ${S}/>
+    <circle cx="61" cy="67" r="5" fill="#f19a8a" opacity="0.7"/>
+    <circle cx="88" cy="67" r="5" fill="#f19a8a" opacity="0.7"/>
+    <ellipse cx="65" cy="54" rx="7" ry="8" fill="#fff" ${S}/>
+    <ellipse cx="84" cy="54" rx="7" ry="8" fill="#fff" ${S}/>
+    <circle cx="66.5" cy="56" r="3.6" fill="${C.line}"/>
+    <circle cx="85.5" cy="56" r="3.6" fill="${C.line}"/>
+    <circle cx="67.8" cy="54.4" r="1.2" fill="#fff"/>
+    <circle cx="86.8" cy="54.4" r="1.2" fill="#fff"/>
+    <path d="M66 68 Q75 76 84 68" fill="none" ${S}/>
+    <path d="M50 43 Q50 21 74 21 Q98 21 98 43 Z" fill="${C.yellow}" ${S}/>
+    <rect x="45" y="39" width="58" height="8" rx="4" fill="${C.yellow}" ${S}/>
+    <path d="M74 22 L74 39" stroke="${C.line}" stroke-width="2"/>
+    ${withGoggles ? `<rect x="57" y="27" width="15" height="12" rx="5" fill="#bfe3f2" ${S}/><rect x="76" y="27" width="15" height="12" rx="5" fill="#bfe3f2" ${S}/>` : ''}`;
+}
+
+// ---------- wiederkehrende Motive ----------
+
+function tableTop(y) {
+  return `<rect x="-4" y="${y}" width="208" height="14" fill="${C.woodDD}" ${S}/>`;
+}
+
+// Tisch von der Seite mit überstehendem Brett und Schraubzwinge
+function sideBase(cutX) {
+  return `<rect x="12" y="94" width="14" height="50" fill="${C.woodD}" ${S}/>
+    <rect x="-4" y="80" width="144" height="14" fill="${C.woodDD}" ${S}/>
+    ${board(20, 66, 172, 14)}
+    <rect x="88" y="42" width="8" height="82" fill="${C.metal}" ${S}/>
+    <rect x="88" y="42" width="38" height="9" rx="2" fill="${C.metalD}" ${S}/>
+    <rect x="112" y="51" width="14" height="15" fill="${C.metalD}" ${S}/>
+    <rect x="88" y="108" width="36" height="9" rx="2" fill="${C.metalD}" ${S}/>
+    <rect x="115" y="94" width="5" height="14" fill="${C.metal}" ${S}/>
+    <rect x="110" y="94" width="15" height="4" fill="${C.metalD}" ${S}/>
+    <rect x="110" y="117" width="16" height="20" rx="5" fill="${C.red}" ${S}/>
+    ${cutX ? dashed(cutX, 58, cutX, 88, C.red) : ''}`;
+}
+
+// Bohrmaschine senkrecht nach unten, Bohrerspitze bei (tx, ty)
+function drillDown(tx, ty, s = 0.6) {
+  return `<g transform="translate(${tx - 65 * s} ${ty - 98 * s}) scale(${s}) rotate(90 50 50)">${TOOL.akkubohrer()}</g>`;
+}
+
+function boatTop() {
+  return `<polygon points="16,40 137,40 184,70 137,100 16,100" fill="${C.wood}" ${S}/>${grain(16, 40, 150, 60)}`;
+}
+
+function boatSide(x, y) {
+  return `<g transform="translate(${x} ${y})">
+    <polygon points="62,-58 62,-72 76,-65" fill="${C.red}" ${S}/>
+    <path d="M58 -60 Q86 -48 112 -60 L112 -12 Q86 -2 58 -12 Z" fill="#fff" ${S}/>
+    <path d="M58 -40 Q86 -28 112 -40 L112 -30 Q86 -18 58 -30 Z" fill="${C.red}"/>
+    <path d="M58 -60 Q86 -48 112 -60 L112 -12 Q86 -2 58 -12 Z" fill="none" ${S}/>
+    <rect x="60" y="-72" width="6" height="72" rx="2" fill="${C.woodD}" ${S}/>
+    <polygon points="0,0 150,0 132,22 12,22" fill="${C.wood}" ${S}/>
+    ${grain(12, 0, 130, 22)}
+  </g>`;
+}
+
+// Insektenhotel von vorne, Zeichenfläche 100 × 100
+function hotelBox(x, y, s, filled = true) {
+  let tubes = '';
+  const tube = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="4.6" fill="${C.bamboo}" stroke="${C.line}" stroke-width="1.3"/><circle cx="${cx}" cy="${cy}" r="2.1" fill="${C.dark}"/>`;
+  if (filled) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) tubes += tube(55 + c * 10, 15 + r * 10);
+    for (let c = 0; c < 4; c++) { tubes += tube(15 + c * 10, 15); tubes += tube(15 + c * 10, 25); }
+  }
+  let holes = '';
+  if (filled) {
+    const hs = [[18, 38, 2.6], [30, 40, 3.4], [42, 37, 2.2], [20, 52, 3.6], [33, 55, 2.4], [44, 51, 3], [18, 68, 2.4], [30, 70, 3.8], [42, 67, 2.6], [22, 82, 3], [37, 83, 2.2]];
+    for (const [hx, hy, hr] of hs) holes += `<circle cx="${hx}" cy="${hy}" r="${hr}" fill="${C.dark}"/>`;
+  }
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="10" y="10" width="80" height="80" fill="${filled ? C.dark : '#7a5232'}"/>
+    ${filled ? `<rect x="10" y="30" width="40" height="60" fill="${C.hard}" ${S}/>${holes}${tubes}` : ''}
+    ${board(0, 0, 100, 10)}${board(0, 90, 100, 10)}
+    <rect x="0" y="10" width="10" height="80" fill="${C.wood}" ${S}/>
+    <rect x="90" y="10" width="10" height="80" fill="${C.wood}" ${S}/>
+  </g>`;
+}
+
+// Nistkasten von vorne, Zeichenfläche etwa 100 × 132 (Dach steht links 10 über)
+function nestBox(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="0" y="12" width="80" height="120" fill="${C.wood}" ${S}/>
+    ${grainV(0, 12, 80, 120)}
+    <circle cx="40" cy="44" r="11" fill="${C.dark}" ${S}/>
+    <rect x="-10" y="0" width="100" height="13" rx="2" fill="${C.woodDD}" ${S}/>
+  </g>`;
+}
+
+function blueTit(x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <polygon points="-11,2 -27,-3 -25,8" fill="${C.blue}" ${S1}/>
+    <ellipse cx="0" cy="0" rx="14" ry="11" fill="${C.yellow}" ${S}/>
+    <ellipse cx="-4" cy="-2" rx="9" ry="6" fill="${C.blue}" transform="rotate(-20 -4 -2)" ${S1}/>
+    <circle cx="12" cy="-10" r="9" fill="#fff" ${S}/>
+    <path d="M4 -13 Q12 -23 20 -13 Z" fill="${C.blue}" ${S1}/>
+    <line x1="6" y1="-9" x2="19" y2="-9" stroke="${C.dark}" stroke-width="2.2"/>
+    <circle cx="14" cy="-9" r="1.8" fill="${C.dark}"/>
+    <polygon points="20,-10 26,-8 20,-6" fill="${C.dark}"/>
+  </g>`;
+}
+
+function cat(x, y) {
+  return `<g transform="translate(${x} ${y})" fill="#6b6b6b">
+    <path d="M18 0 Q34 -4 30 -20" fill="none" stroke="#6b6b6b" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-8" rx="17" ry="10"/>
+    <circle cx="-14" cy="-22" r="9"/>
+    <polygon points="-22,-27 -21,-36 -15,-29"/>
+    <polygon points="-12,-30 -7,-37 -6,-27"/>
+    <circle cx="-16" cy="-23" r="1.6" fill="#f1c232"/>
+    <circle cx="-10" cy="-24" r="1.6" fill="#f1c232"/>
+  </g>`;
+}
+
+// ---------- Szenen (200 × 140) ----------
+
+const SCENE = {
+  messen() {
+    let ticks = '';
+    for (let i = 1; i < 24; i++) ticks += `<line x1="${16 + i * 5}" y1="30" x2="${16 + i * 5}" y2="${i % 2 ? 35 : 39}" stroke="${C.line}" stroke-width="1.3"/>`;
+    return `${board(16, 48, 168, 56)}
+      <rect x="16" y="30" width="118" height="15" fill="${C.yellow}" ${S}/>${ticks}
+      ${dashed(116, 48, 116, 104)}
+      <rect x="119" y="52" width="9" height="52" fill="${C.metal}" ${S}/>
+      <rect x="112" y="104" width="44" height="12" rx="2" fill="${C.woodD}" ${S}/>
+      ${pencil(116, 74, 150)}`;
+  },
+  spitze() {
+    return `${board(16, 40, 168, 60)}
+      <polygon points="137,40 184,40 184,70" fill="${C.line}" opacity="0.15"/>
+      <polygon points="137,100 184,100 184,70" fill="${C.line}" opacity="0.15"/>
+      ${dashed(137, 40, 184, 70, C.red)}${dashed(137, 100, 184, 70, C.red)}
+      <circle cx="184" cy="70" r="3.5" fill="${C.red}"/>
+      ${measure(137, 118, 184, 118, '7 cm', 160, 135)}
+      ${pencil(160, 55, 200)}`;
+  },
+  einspannen() {
+    return sideBase(158) + `<path d="M150 30 L158 22 L166 30 M150 40 L158 48 L166 40" fill="none" stroke="${C.greenD}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  },
+  saegen() {
+    return sideBase(158) + tool('saege', 112, 8, 0.82, -18) + goggles(4, 4, 0.8);
+  },
+  schleifen() {
+    return `${board(16, 56, 168, 52)}
+      <rect x="70" y="66" width="70" height="30" fill="${C.paper}" ${S}/>
+      <rect x="74" y="62" width="62" height="38" rx="7" fill="${C.woodD}" ${S}/>
+      <circle cx="62" cy="84" r="2" fill="#f3e1bd"/><circle cx="56" cy="78" r="1.6" fill="#f3e1bd"/><circle cx="150" cy="80" r="2" fill="#f3e1bd"/><circle cx="156" cy="88" r="1.6" fill="#f3e1bd"/>
+      ${motion(60, 150, 40)}`;
+  },
+  mastpunkt() {
+    return `${boatTop()}${dashed(20, 70, 180, 70, C.woodDD)}${cross(117, 70)}
+      ${measure(117, 116, 184, 116, '10 cm', 150, 134)}`;
+  },
+  'bohren-hand'() {
+    return `${tableTop(116)}${board(30, 102, 150, 14)}
+      <rect x="36" y="84" width="6" height="56" fill="${C.metal}" ${S}/>
+      <rect x="36" y="84" width="26" height="8" rx="2" fill="${C.metalD}" ${S}/>
+      <rect x="50" y="92" width="10" height="10" fill="${C.metalD}" ${S}/>
+      <rect x="36" y="130" width="26" height="8" rx="2" fill="${C.metalD}" ${S}/>
+      ${tool('handbohrer', 70, 6, 1)}
+      <rect x="121" y="88" width="14" height="7" fill="#7ec8e3" ${S1}/>
+      <path d="M170 26 A30 30 0 0 1 172 78" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M165 72 L172 79 L177 70" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+  },
+  segel() {
+    return `${tableTop(112)}${boatSide(20, 90)}
+      <path d="M74 -50 L74 -44 M74 -22 L74 -16" transform="translate(20 90)" stroke="${C.line}" stroke-width="2.4"/>
+      ${tool('leim', 136, 40, 0.55, 20)}`;
+  },
+  boot() {
+    return `<rect x="0" y="0" width="200" height="140" fill="${C.sky}"/>
+      ${sun(168, 30)}
+      ${boatSide(22, 98)}
+      <path d="M0 108 Q12 102 25 108 T50 108 T75 108 T100 108 T125 108 T150 108 T175 108 T200 108 L200 140 L0 140 Z" fill="${C.water}" ${S}/>
+      <path d="M20 124 Q30 120 40 124 M120 128 Q130 124 140 128" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
+  },
+  nageln() {
+    return `${tableTop(112)}
+      ${board(84, 60, 16, 52, C.wood, true)}
+      ${board(40, 44, 120, 16)}
+      <line x1="92" y1="22" x2="92" y2="46" stroke="${C.metalD}" stroke-width="3.4" stroke-linecap="round"/>
+      <line x1="85" y1="22" x2="99" y2="22" stroke="${C.line}" stroke-width="3.4" stroke-linecap="round"/>
+      <g transform="rotate(-25 92 34)"><rect x="56" y="30" width="34" height="5" rx="2" fill="${C.green}" ${S1}/><rect x="56" y="36" width="34" height="5" rx="2" fill="${C.green}" ${S1}/><rect x="70" y="28" width="6" height="15" rx="2" fill="${C.metal}" ${S1}/></g>
+      ${tool('hammer', 94, -14, 0.6, 35)}
+      <path d="M104 14 L112 8 M106 22 L116 20" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round"/>`;
+  },
+  rueckwand() {
+    let nails = '';
+    for (let i = 0; i <= 4; i++) {
+      const p = 56 + i * 22;
+      nails += `<circle cx="${p}" cy="22" r="2" fill="${C.metalD}"/><circle cx="${p}" cy="110" r="2" fill="${C.metalD}"/>`;
+      if (i > 0 && i < 4) nails += `<circle cx="56" cy="${22 + i * 22}" r="2" fill="${C.metalD}"/><circle cx="144" cy="${22 + i * 22}" r="2" fill="${C.metalD}"/>`;
+    }
+    return `<rect x="48" y="14" width="104" height="104" fill="${C.wood}" ${S}/>
+      <rect x="50" y="16" width="100" height="100" fill="${C.ply}" ${S}/>
+      <path d="M70 40 Q90 34 110 42 T140 40 M62 80 Q86 72 108 82 T142 78" fill="none" stroke="#d8c08a" stroke-width="2"/>
+      ${nails}${tool('hammer', 132, 52, 0.62, -30)}`;
+  },
+  'bohren-akku'() {
+    return `${tableTop(120)}
+      <rect x="66" y="80" width="68" height="40" rx="2" fill="${C.hard}" ${S}/>
+      <path d="M72 92 Q100 88 128 92 M72 108 Q102 104 128 108" fill="none" stroke="#a9733f" stroke-width="1.8"/>
+      <rect x="142" y="62" width="7" height="78" fill="${C.metal}" ${S}/>
+      <rect x="124" y="62" width="25" height="8" rx="2" fill="${C.metalD}" ${S}/>
+      <rect x="126" y="70" width="8" height="10" fill="${C.metalD}" ${S}/>
+      ${drillDown(100, 80, 0.85)}
+      ${goggles(4, 4, 0.8)}`;
+  },
+  loecher() {
+    const hs = [[68, 36, 4], [92, 34, 5.5], [118, 37, 3.5], [140, 35, 4.5], [78, 60, 6], [104, 58, 3.6], [130, 62, 5], [66, 86, 3.4], [90, 84, 4.6], [116, 88, 6], [140, 86, 3.4], [78, 108, 4.4], [104, 108, 3], [130, 106, 4.8]];
+    let holes = '';
+    for (const [x, y, r] of hs) holes += `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.dark}"/>`;
+    return `<rect x="52" y="18" width="100" height="106" rx="3" fill="${C.hard}" ${S}/>
+      <path d="M58 48 Q100 44 146 48 M58 74 Q100 70 146 74 M58 98 Q100 94 146 98" fill="none" stroke="#a9733f" stroke-width="1.8"/>
+      ${holes}
+      <path d="M86 78 L84 74 M95 80 L98 76 M86 90 L83 92" stroke="${C.dark}" stroke-width="1.4" stroke-linecap="round"/>
+      <g transform="rotate(14 172 100)"><rect x="156" y="78" width="34" height="44" fill="${C.paper}" ${S}/></g>`;
+  },
+  bambus() {
+    let out = '';
+    for (let i = 0; i < 3; i++) {
+      const y = 22 + i * 30;
+      out += `<rect x="20" y="${y}" width="164" height="18" rx="4" fill="${C.bamboo}" ${S}/>
+        <ellipse cx="22" cy="${y + 9}" rx="3" ry="7" fill="${C.dark}"/>
+        <rect x="56" y="${y}" width="5" height="18" fill="${C.bambooD}" ${S1}/>
+        <rect x="120" y="${y}" width="5" height="18" fill="${C.bambooD}" ${S1}/>`;
+    }
+    return out + dashed(40, 14, 40, 112, C.red) + dashed(128, 14, 128, 112, C.red) + measure(40, 120, 128, 120, '11 cm', 84, 136) +
+      `<path d="M128 104 L123 106" stroke="${C.line}"/>` + label(160, 10, 'Knoten', 11) +
+      `<path d="M150 13 L126 22" stroke="${C.line}" stroke-width="1.6" stroke-linecap="round"/>`;
+  },
+  hotel() {
+    return `${hotelBox(50, 14, 1)}${flower(26, 100, '#e56b9a')}${flower(172, 96, '#8f6bd6')}${flower(186, 108, '#f4f4f4')}${bee(170, 40)}`;
+  },
+  'aufhaengen-hotel'() {
+    return `<rect x="0" y="0" width="200" height="140" fill="${C.sky}"/>
+      ${sun(30, 30)}
+      <rect x="0" y="120" width="200" height="20" fill="${C.green}" ${S}/>
+      <rect x="92" y="62" width="16" height="64" fill="${C.woodD}" ${S}/>
+      ${hotelBox(70, 8, 0.6)}
+      ${flower(40, 98, '#e56b9a')}${flower(150, 100, '#8f6bd6')}${flower(172, 104, '#f1c232')}
+      ${bee(150, 50)}`;
+  },
+  'loch-zeichnen'() {
+    return `${board(70, 14, 60, 112, C.wood, true)}
+      ${dashed(70, 38, 130, 38)}${dashed(100, 26, 100, 52)}${cross(100, 38)}
+      ${measure(150, 14, 150, 38, '6 cm', 172, 31)}
+      ${measure(70, 66, 100, 66, '8 cm', 85, 82)}`;
+  },
+  'loch-bohren'() {
+    return `${tableTop(114)}
+      <rect x="36" y="100" width="128" height="14" fill="${C.woodD}" ${S}/>
+      ${board(30, 86, 140, 14)}
+      ${drillDown(100, 76, 0.8)}
+      <rect x="92" y="74" width="16" height="12" rx="2" fill="${C.metalD}" ${S}/>
+      ${goggles(4, 4, 0.8)}
+      <circle cx="168" cy="38" r="24" fill="#fff" ${S}/>
+      <circle cx="168" cy="38" r="11" fill="${C.dark}"/>
+      ${label(168, 76, '32 mm')}`;
+  },
+  'boden-loecher'() {
+    return `${board(16, 26, 96, 96)}
+      <circle cx="30" cy="40" r="5" fill="${C.dark}"/><circle cx="98" cy="40" r="5" fill="${C.dark}"/>
+      <circle cx="30" cy="108" r="5" fill="${C.dark}"/><circle cx="98" cy="108" r="5" fill="${C.dark}"/>
+      ${tool('handbohrer', 114, 22, 0.85)}`;
+  },
+  'kasten-nest'() {
+    return `${tableTop(126)}
+      <rect x="56" y="6" width="88" height="120" fill="${C.wood}" ${S}/>${grainV(66, 6, 68, 112)}
+      <rect x="56" y="6" width="10" height="120" fill="${C.woodD}" ${S}/>
+      <rect x="134" y="6" width="10" height="120" fill="${C.woodD}" ${S}/>
+      <rect x="66" y="112" width="68" height="14" fill="${C.woodD}" ${S}/>
+      <circle cx="61" cy="117" r="2" fill="${C.metalD}"/><circle cx="139" cy="117" r="2" fill="${C.metalD}"/>
+      ${tool('hammer', 140, 30, 0.55, -20)}`;
+  },
+  dach() {
+    const screw = x => `<circle cx="${x}" cy="27" r="4" fill="${C.metal}" ${S1}/><path d="M${x - 2.5} 27 L${x + 2.5} 27 M${x} 24.5 L${x} 29.5" stroke="${C.line}" stroke-width="1.4"/>`;
+    return `${tableTop(130)}${nestBox(70, 21, 0.82)}${screw(78)}${screw(136)}
+      <path d="M78 4 L78 18 M72 12 L78 18 L84 12 M136 4 L136 18 M130 12 L136 18 L142 12" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  },
+  nest() {
+    return `<circle cx="40" cy="20" r="30" fill="${C.green}" opacity="0.55"/><circle cx="170" cy="14" r="34" fill="${C.green}" opacity="0.55"/>
+      <rect x="88" y="0" width="30" height="140" fill="${C.bark}" ${S}/>
+      <path d="M96 20 Q100 34 96 48 M110 70 Q106 86 110 100 M98 110 Q102 124 98 136" fill="none" stroke="#6b4325" stroke-width="2"/>
+      ${nestBox(68, 18, 0.78)}${blueTit(158, 74, 1.1)}`;
+  },
+  'aufhaengen-nest'() {
+    return `<rect x="0" y="0" width="200" height="140" fill="${C.sky}"/>
+      ${sun(28, 26)}
+      <rect x="0" y="124" width="200" height="16" fill="${C.green}" ${S}/>
+      <rect x="120" y="-4" width="26" height="130" fill="${C.bark}" ${S}/>
+      ${nestBox(102, 22, 0.5)}
+      ${measure(104, 88, 104, 122, '2–3 m', 80, 110)}
+      ${cat(30, 124)}`;
+  },
+};
+
+// ---------- Ausgabe ----------
+
+export function art(id) {
+  if (id === 'hugo') return svg('0 0 120 120', 'Hugo, der Holzwurm', hugoInner());
+  if (id === 'hugo-check') return svg('0 0 120 120', 'Hugo mit Schutzbrille', hugoInner({ withGoggles: true }));
+  const f = SCENE[id];
+  return f ? svg('0 0 200 140', '', f()) : '';
+}
+
+export function toolArt(id, name = '') {
+  const f = TOOL[id];
+  return f ? svg('0 0 100 100', name, f()) : '';
+}

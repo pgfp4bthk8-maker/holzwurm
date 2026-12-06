@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Holzwurm-Symbol</title>
+  <style>
+    html, body { margin: 0; width: 512px; height: 512px; overflow: hidden; }
+    body { background: radial-gradient(circle at 50% 40%, #fbe7c4, #efcb94 70%); display: grid; place-items: center; }
+    #i { width: 400px; margin-top: 10px; }
+    svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <!-- Entwickler-Hilfe: Vorlage für die App-Symbole. Siehe tools/make-icons.sh -->
+  <div id="i"></div>
+  <script type="module">
+    import { art } from '../js/art.js';
+    document.getElementById('i').innerHTML = art('hugo');
+  </script>
+</body>
+</html>

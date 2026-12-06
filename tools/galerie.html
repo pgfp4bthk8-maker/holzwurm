@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Holzwurm – alle Grafiken</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #fbf6ec; margin: 16px; }
+    .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    figure { margin: 0; background: #fff; border: 2px solid #5b3a1e; border-radius: 10px; padding: 6px; }
+    figcaption { font-size: 13px; text-align: center; }
+    svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <p>Entwickler-Hilfe: zeigt alle Grafiken aus <code>js/art.js</code>. Aufruf über den Vorschau-Server: <code>/tools/galerie.html</code></p>
+  <div class="g" id="g"></div>
+  <script type="module">
+    import { art, toolArt } from '../js/art.js';
+    import { TOOLS, PROJECTS } from '../js/data.js';
+    const ids = ['hugo', 'hugo-check'];
+    for (const p of PROJECTS) for (const s of p.steps) if (!ids.includes(s.art)) ids.push(s.art);
+    let h = ids.map(id => `<figure>${art(id) || '<b>FEHLT</b>'}<figcaption>${id}</figcaption></figure>`).join('');
+    h += TOOLS.map(t => `<figure>${toolArt(t.id)}<figcaption>${t.id}</figcaption></figure>`).join('');
+    document.getElementById('g').innerHTML = h;
+  </script>
+</body>
+</html>

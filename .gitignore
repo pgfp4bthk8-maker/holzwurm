@@ -1,0 +1,9 @@
+# Private Notizen für Claude Code (Namen, Pfade, Links) – nie hochladen
+CLAUDE.local.md
+*.local.md
+
+# Lokale Einstellungen von Claude Code (enthalten Pfade dieses PCs)
+.claude/
+
+.DS_Store
+Thumbs.db

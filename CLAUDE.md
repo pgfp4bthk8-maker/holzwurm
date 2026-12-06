@@ -1,0 +1,38 @@
+# CLAUDE.md – Übergabe für Claude Code
+
+**Holzwurm**: Web-App, mit der Kinder (ca. 6–10) zusammen mit einem Erwachsenen das Arbeiten mit Holz lernen. Maskottchen: Hugo, der Holzwurm.
+Der abgestimmte Plan steht in **`docs/plan-holzwurm.md`** (Rückfragen-Interview vom 05.12.2026).
+**Persönliches** (Namen, Pfade, Konten, Links) steht in **`CLAUDE.local.md`** – git-ignoriert, nur auf dem PC des Nutzers.
+
+## Harte Regeln
+
+1. **Keine privaten Daten im Repository.** Das Repo soll öffentlich werden (GitHub Pages). Keine Personennamen, Mail-Adressen, Konten, lokale Pfade oder privaten Links in Code, Kommentaren, Doku oder Commit-Nachrichten. Vor jedem Commit den Diff prüfen.
+2. **Kein Build-Schritt.** Reines HTML/CSS/JavaScript mit ES-Modulen, keine Frameworks, keine CDN-Abhängigkeiten. Node auf dem PC ist Version 6, nicht dafür voraussetzen.
+3. **Keine fremden Bilder.** Alle Grafiken sind selbst gezeichnete SVGs in `js/art.js` (Urheberrecht, öffentliches Repo).
+4. **Sicherheit vor Bequemlichkeit.** Jeder Schritt hat eine Ampel (`gruen`/`gelb`/`rot`). Akkubohrer nie grün, Sägen und Bohren mit Hinweis auf Schutzbrille. Inhalte, die Kinder betreffen, sachlich richtig halten; im Zweifel nachfragen.
+5. **Alte Fortschrittsstände müssen lesbar bleiben.** Neue Felder in `js/store.js` nur ergänzen und so auslesen, dass sie fehlen dürfen. Schritte werden über ihre `id` abgehakt, nicht über die Position: IDs vorhandener Schritte nicht ändern.
+6. **Bei jeder neuen Version:** `APP_VERSION` in `js/app.js` hochzählen, `CHANGELOG.md` ergänzen (deutsch, für Nutzer verständlich), Git-Tag `vX.Y.Z`. Commit, Tag und Push nur, wenn der Nutzer es sagt.
+
+## Architektur
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Einstieg, Kopfleiste `#head`, Inhalt `#app`, lädt `js/app.js` als Modul |
+| `css/app.css` | Warmes Holz-Design, Farben als CSS-Variablen, große Knöpfe (min. 52–68 px). Unter 760 px einspaltig |
+| `js/app.js` | Hash-Router (`#/`, `#/projekte`, `#/projekt/:id`, `#/projekt/:id/:n`, `#/projekt/:id/fertig`, `#/werkzeuge`, `#/werkzeug/:id?von=…`, `#/abzeichen`, `#/erwachsene`), alle Ansichten, Abzeichen-Fenster, Klick-Verteilung über `data-*`-Attribute |
+| `js/data.js` | Reine Inhalte: `AMPEL`, `CHECK_ITEMS`, `TOOLS`, `PROJECTS` (mit `steps: { id, title, ampel, tools, art, text, adult }`), `BADGES` |
+| `js/store.js` | Fortschritt in `localStorage` (Schlüssel `holzwurm`): abgehakte Schritte, Abzeichen mit Datum, Start-Check pro Projekt und Tag. Vergibt Abzeichen in `setDone()`/`setChecked()` |
+| `js/art.js` | SVG-Grafiken: `art(id)` für Szenen (200 × 140) und Hugo (120 × 120), `toolArt(id)` für Werkzeuge (100 × 100). Bausteine wie `board()`, `measure()`, `tool()` zum Wiederverwenden |
+| `js/speak.js` | Vorlesen über die Web Speech API, deutsche Stimme, Knopf schaltet zwischen Vorlesen und Stopp |
+| `tools/galerie.html` | Entwickler-Hilfe: zeigt alle Grafiken auf einer Seite |
+| `tools/icon.html`, `tools/make-icons.sh` | Erzeugen die App-Symbole in `icons/` aus Hugo (Edge `--headless=old`, Pillow) |
+
+## Abläufe
+
+- **Start-Check:** Pro Projekt und Tag. Ohne Check leitet ein Schritt-Aufruf zur Projektseite um (`ui.flash`).
+- **Abzeichen:** `sicher` beim ersten Start-Check, `p-<projekt>` wenn alle Schritte erledigt sind, `t-<werkzeug>` beim ersten erledigten grünen oder gelben Schritt mit diesem Werkzeug (rote Schritte zählen nicht, da arbeitet der Erwachsene).
+- **Neues Projekt:** in `PROJECTS` eintragen, Abzeichen `p-<id>` in `BADGES` ergänzen, Feld `yours` („dein …“) für die Fertig-Seite setzen, nötige Grafiken in `SCENE` in `js/art.js` zeichnen und in `tools/galerie.html` prüfen.
+
+## Testen
+
+Vorschau-Server: `.claude/launch.json` (Name `holzwurm`, Port 8123). Ansichten in Tablet- (768 × 1024) und Handy-Größe (375 × 812) prüfen.
