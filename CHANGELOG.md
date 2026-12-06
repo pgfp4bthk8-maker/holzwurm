@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.2.0 – 06.12.2026
+- **Neu: die Profi-Werkstatt** für geübte Kinder ab etwa 10 Jahren, die schon mit Maschinen arbeiten. Eigene Kachel auf der Startseite.
+- **Drei Profi-Projekte:**
+  - Wikingerschach (leicht): Wurfspiel für draußen mit 10 Klötzen, König und Wurfstäben
+  - Werkzeugtrage (mittel): offene Kiste mit Griff für das eigene Werkzeug
+  - Katapult (anspruchsvoll): verschießt weiche Bälle, lässt sich mit Gewindebuchsen zerlegen
+- **Maschinen-Check:** Vor Profi-Projekten kommen vier Punkte zum Start-Check dazu: Erwachsener direkt daneben, Schutzbrille und Gehörschutz, Holz eingespannt, keine Handschuhe und kein Schmuck.
+- **Sechs neue Werkzeug-Karten:** Kappsäge, Bohrmaschine, Stichsäge, Schwingschleifer, Kantenfräse und Gewindebuchse. Die Werkzeug-Seite ist jetzt in Handwerkzeug und Profi-Werkstatt geteilt.
+- **Ampel für Maschinen:** Kappsäge, Kantenfräse und große Bohrer bedient der Erwachsene (rot). Stichsäge, Bohrmaschine, Schwingschleifer und Akkubohrer bedient das Kind mit Erwachsenem direkt daneben (gelb).
+- **8 neue Abzeichen**, darunter „Maschinen-Profi“ für den ersten Maschinen-Check. Jetzt sind es 21.
+- Unter „Für Erwachsene“ gibt es einen eigenen Abschnitt zur Profi-Werkstatt.
+
 ## 0.1.0 – 06.12.2026
 - **Erste Version von Holzwurm.** Hugo, der Holzwurm, begrüßt dich und führt durch die App.
 - **Drei Bauprojekte** mit Materialliste und Schritten mit Bild:

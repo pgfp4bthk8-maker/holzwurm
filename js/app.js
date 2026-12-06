@@ -1,11 +1,11 @@
 // Holzwurm – Einstieg, Hash-Router und alle Ansichten.
 
-import { PROJECTS, TOOLS, BADGES, AMPEL, CHECK_ITEMS, toolById, projectById, badgeById } from './data.js';
+import { PROJECTS, TOOLS, BADGES, AMPEL, CHECK_ITEMS, MACHINE_CHECK_ITEMS, toolById, projectById, badgeById } from './data.js';
 import { art, toolArt } from './art.js';
 import * as store from './store.js';
 import { speak, stop, canSpeak } from './speak.js';
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 
 const app = document.getElementById('app');
 const head = document.getElementById('head');
@@ -69,6 +69,28 @@ function stepHref(p, idx) {
   return store.checkedToday(p.id) ? `#/projekt/${p.id}/${idx + 1}` : `#/projekt/${p.id}`;
 }
 
+// Profi-Projekte haben zusätzlich den Maschinen-Check
+function checkItems(p) {
+  return p.pro ? CHECK_ITEMS.concat(MACHINE_CHECK_ITEMS) : CHECK_ITEMS;
+}
+
+function listHref(p) {
+  return p.pro ? '#/profi' : '#/projekte';
+}
+
+function projectCards(list) {
+  return `<div class="list">${list.map(p => `
+    <a class="card project" href="#/projekt/${p.id}">
+      <div class="thumb">${art(p.art)}</div>
+      <div class="info"><h2>${p.name}</h2>
+        <p class="meta">${level(p.level)} ${p.levelText} · ${p.time}</p>
+        <p>${p.intro}</p>${progressBar(p)}</div>
+    </a>`).join('')}</div>`;
+}
+
+const KIDS = PROJECTS.filter(p => !p.pro);
+const PROS = PROJECTS.filter(p => p.pro);
+
 // ---------- Ansichten ----------
 // Jede Ansicht liefert { title, back, html } oder null (wenn sie umgeleitet hat).
 
@@ -92,7 +114,8 @@ function viewHome() {
       </section>
       ${cont}
       <nav class="tiles">
-        <a class="card tile" href="#/projekte"><div class="thumb">${art('nest')}</div><h2>Bauen</h2><p>${PROJECTS.length} Projekte</p></a>
+        <a class="card tile" href="#/projekte"><div class="thumb">${art('nest')}</div><h2>Bauen</h2><p>${KIDS.length} Projekte</p></a>
+        <a class="card tile pro" href="#/profi"><div class="thumb">${art('katapult')}</div><h2>Profi-Werkstatt</h2><p>Mit Maschinen · ab ca. 10</p></a>
         <a class="card tile" href="#/werkzeuge"><div class="thumb tool">${toolArt('saege')}</div><h2>Werkzeuge</h2><p>${TOOLS.length} Werkzeug-Karten</p></a>
         <a class="card tile" href="#/abzeichen"><div class="thumb">${medal(badgeById('sicher'))}</div><h2>Abzeichen</h2><p>${n} von ${BADGES.length}</p></a>
       </nav>
@@ -105,22 +128,37 @@ function viewProjects() {
     title: 'Bauen',
     back: '#/',
     html: `<h1 class="pagetitle">Was möchtest du bauen?</h1>
-      <div class="list">${PROJECTS.map(p => `
-        <a class="card project" href="#/projekt/${p.id}">
-          <div class="thumb">${art(p.art)}</div>
-          <div class="info"><h2>${p.name}</h2>
-            <p class="meta">${level(p.level)} ${p.levelText} · ${p.time}</p>
-            <p>${p.intro}</p>${progressBar(p)}</div>
-        </a>`).join('')}</div>`,
+      ${projectCards(KIDS)}
+      <a class="card prolink" href="#/profi"><span class="prolink-art">${toolArt('stichsaege')}</span>
+        <span><strong>Schon richtig geübt?</strong><br>In der Profi-Werkstatt baust du mit Maschinen.</span>
+        <span class="go" aria-hidden="true">▶</span></a>`,
+  };
+}
+
+function viewProfi() {
+  const intro = 'Willkommen in der Profi-Werkstatt! Hier baust du mit Maschinen: Stichsäge, Bohrmaschine, Schwingschleifer und Akkubohrer. Das ist etwas für Kinder, die schon geübt sind, und immer nur mit einem Erwachsenen direkt daneben. Die Kappsäge und die Kantenfräse bedient nur der Erwachsene.';
+  return {
+    title: 'Profi-Werkstatt',
+    back: '#/',
+    html: `<section class="hello">
+        <div class="hugo">${art('hugo-profi')}</div>
+        <div class="bubble"><p>${intro}</p>${sayBtn(intro)}</div>
+      </section>
+      <section class="box warn"><h2>⚙️ Bevor du loslegst</h2>
+        <p>Vor jedem Projekt kommt zum Start-Check noch der <strong>Maschinen-Check</strong> dazu. Bei jeder Maschine zeigt dir die Ampel, wer sie bedient.</p>
+        <div class="legend">${Object.keys(AMPEL).map(ampelTag).join('')}</div>
+      </section>
+      ${projectCards(PROS)}`,
   };
 }
 
 function viewProject(id) {
   const p = projectById(id);
   if (!p) return viewNotFound();
+  const items = checkItems(p);
   const checked = store.checkedToday(id);
-  if (checked) ui.checks[id] = CHECK_ITEMS.map(() => true);
-  else if (!ui.checks[id] || ui.checks[id].every(Boolean)) ui.checks[id] = CHECK_ITEMS.map(() => false);
+  if (checked) ui.checks[id] = items.map(() => true);
+  else if (!ui.checks[id] || ui.checks[id].every(Boolean)) ui.checks[id] = items.map(() => false);
   const marks = ui.checks[id];
   const allOk = marks.every(Boolean);
   const done = store.doneCount(id);
@@ -129,10 +167,17 @@ function viewProject(id) {
   const flash = ui.flash;
   ui.flash = '';
   const startLabel = done > 0 && !finished ? `Weiterbauen bei Schritt ${startIdx + 1} ▶` : 'Los geht’s! ▶';
+  const checkLi = (c, i) => `
+          <li><button class="checkitem${marks[i] ? ' on' : ''}" data-check="${i}" aria-pressed="${marks[i]}">
+            <span class="tick" aria-hidden="true">✓</span><span class="ci" aria-hidden="true">${c.icon}</span><span>${c.text}</span></button></li>`;
+  const n0 = CHECK_ITEMS.length;
+  const checkLists = `<ul class="checklist">${CHECK_ITEMS.map((c, i) => checkLi(c, i)).join('')}</ul>` +
+    (p.pro ? `<h3 class="checksub">⚙️ Maschinen-Check</h3>
+        <ul class="checklist">${MACHINE_CHECK_ITEMS.map((c, i) => checkLi(c, n0 + i)).join('')}</ul>` : '');
 
   return {
     title: p.name,
-    back: '#/projekte',
+    back: listHref(p),
     html: `<section class="phead">
         <div class="bigart card">${art(p.art)}</div>
         <div><h1>${p.name}</h1>
@@ -157,9 +202,7 @@ function viewProject(id) {
         <div class="checkhead"><div class="hugo-s">${art('hugo-check')}</div>
           <div><h2>Start-Check</h2><p>Bevor es losgeht, hakt ihr zusammen alles ab.</p></div></div>
         ${checked ? '<p class="ok">✓ Heute schon gecheckt.</p>' : ''}
-        <ul class="checklist">${CHECK_ITEMS.map((c, i) => `
-          <li><button class="checkitem${marks[i] ? ' on' : ''}" data-check="${i}" aria-pressed="${marks[i]}">
-            <span class="tick" aria-hidden="true">✓</span><span class="ci" aria-hidden="true">${c.icon}</span><span>${c.text}</span></button></li>`).join('')}</ul>
+        ${checkLists}
         <button class="btn big primary" data-start ${allOk ? '' : 'disabled'}>${startLabel}</button>
         <p class="hint"${allOk ? ' hidden' : ''}>Erst alles abhaken, dann geht es los.</p>
       </section>
@@ -233,7 +276,7 @@ function viewFinish(id) {
         ${sayBtn(text)}
         <div class="medalcard got">${medal(b)}<h3>${b.name}</h3></div>
         <div class="row">
-          <a class="btn big primary" href="#/projekte">Noch etwas bauen</a>
+          <a class="btn big primary" href="${listHref(p)}">Noch etwas bauen</a>
           <a class="btn big" href="#/abzeichen">Meine Abzeichen</a>
         </div>
       </section>`,
@@ -246,12 +289,19 @@ function viewTools() {
     back: '#/',
     html: `<h1 class="pagetitle">Werkzeug-Karten</h1>
       <p class="lead">Tipp auf ein Werkzeug. Hugo erklärt dir, was es kann und worauf du aufpasst.</p>
-      <div class="toolgrid">${TOOLS.map(t => `
-        <a class="card toolcard" href="#/werkzeug/${t.id}">
-          <div class="ticon">${toolArt(t.id, t.name)}</div><h2>${t.name}</h2>
-          ${store.hasBadge('t-' + t.id) ? '<span class="got" title="Abzeichen verdient">🏅</span>' : ''}
-        </a>`).join('')}</div>`,
+      ${toolGrid(TOOLS.filter(t => !t.pro))}
+      <h2 class="groupttl">⚙️ Profi-Werkstatt</h2>
+      <p>Maschinen für geübte Kinder, immer mit einem Erwachsenen.</p>
+      ${toolGrid(TOOLS.filter(t => t.pro))}`,
   };
+}
+
+function toolGrid(list) {
+  return `<div class="toolgrid">${list.map(t => `
+    <a class="card toolcard" href="#/werkzeug/${t.id}">
+      <div class="ticon">${toolArt(t.id, t.name)}</div><h2>${t.name}</h2>
+      ${store.hasBadge('t-' + t.id) ? '<span class="got" title="Abzeichen verdient">🏅</span>' : ''}
+    </a>`).join('')}</div>`;
 }
 
 function viewTool(id, from) {
@@ -313,6 +363,15 @@ function viewAdults() {
           <li>Der Start-Check gilt einen Tag lang und kann jederzeit wiederholt werden.</li>
         </ul>
       </section>
+      <section class="box warn"><h2>⚙️ Profi-Werkstatt</h2>
+        <p>Die Profi-Werkstatt ist für geübte Kinder ab etwa 10 Jahren, die mit Elektrowerkzeug schon Erfahrung haben. Vor jedem Projekt kommt zum Start-Check ein Maschinen-Check dazu: Erwachsener direkt daneben, Schutzbrille und Gehörschutz, Werkstück eingespannt, keine Handschuhe an laufenden Maschinen.</p>
+        <ul>
+          <li><strong>Rot:</strong> Kappsäge, Kantenfräse und große Bohrer (Forstnerbohrer) bedient der Erwachsene. Das Kind misst an, markiert und schaut mit Abstand zu.</li>
+          <li><strong>Gelb:</strong> Stichsäge, Bohrmaschine, Schwingschleifer und Akkubohrer bedient das Kind selbst, ein Erwachsener steht direkt daneben.</li>
+          <li>Ob ein Kind so weit ist, entscheiden Sie. Die Anleitungen der Maschinenhersteller gehen vor, und viele Hersteller sehen ihre Geräte nicht für Kinder vor. Im Zweifel einen Schritt selbst übernehmen.</li>
+          <li>Die Platten sind für Multiplex 15 mm berechnet. Viele Baumärkte schneiden sie passend zu.</li>
+        </ul>
+      </section>
       <section class="box"><h2>Holz und Material</h2>
         <p>Unbehandeltes Nadelholz wie Fichte oder Kiefer ist weich und gut für Kinder. Viele Baumärkte schneiden Bretter zu und haben günstige Reststücke. Für Nistkasten und Insektenhotel kein lackiertes oder imprägniertes Holz verwenden.</p>
       </section>
@@ -362,6 +421,7 @@ function route() {
   switch (parts[0]) {
     case undefined: v = viewHome(); break;
     case 'projekte': v = viewProjects(); break;
+    case 'profi': v = viewProfi(); break;
     case 'projekt':
       if (parts[2] === 'fertig') v = viewFinish(parts[1]);
       else if (parts[2]) v = viewStep(parts[1], parseInt(parts[2], 10));

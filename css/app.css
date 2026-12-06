@@ -239,10 +239,28 @@ a.card:active { transform: translateY(2px); box-shadow: none; }
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 18px;
 }
 .tile { padding: 0 0 14px; text-align: center; }
+.tile.pro .thumb { background: #eef6fb; }
+
+/* Profi-Werkstatt */
+.prolink {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 12px 18px 12px 12px;
+  background: var(--yellowL);
+  text-decoration: none;
+  color: var(--text);
+}
+.prolink-art { width: 90px; flex: none; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 6px; }
+.prolink > span:nth-child(2) { flex: 1; }
+.prolink .go { font-size: 34px; color: var(--yellow); }
+.checksub { margin: 6px 0 10px; color: var(--red); }
+.groupttl { margin-top: 30px; }
 .tile .thumb { background: #fff; border-bottom: 3px solid var(--line); aspect-ratio: 10 / 7; display: grid; place-items: center; overflow: hidden; }
 .tile .thumb > svg { width: 100%; }
 .tile .thumb.tool > svg { width: 62%; }

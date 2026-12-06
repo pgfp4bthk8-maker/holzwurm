@@ -5,12 +5,13 @@ Eine Web-App, mit der Kinder (etwa 6 bis 10 Jahre) zusammen mit einem Erwachsene
 ## Was die App kann
 
 - **Drei Bauprojekte** mit steigender Schwierigkeit: Holzboot, Insektenhotel, Nistkasten. Jedes hat eine Materialliste und Schritte mit Bild.
-- **Werkzeug-Karten** für neun Werkzeuge: Was ist das? So geht’s! Pass auf!
+- **Werkzeug-Karten** für 15 Werkzeuge: Was ist das? So geht’s! Pass auf!
 - **Sicherheits-Ampel** an jedem Schritt: grün „Das schaffst du allein“, gelb „Mit Hilfe“, rot „Das macht der Erwachsene“.
 - **Start-Check** vor dem Bauen: Erwachsener da, Schutzbrille, Haare zusammen, feste Schuhe …
 - **Vorlesen** mit der eingebauten Stimme des Geräts.
 - **Abzeichen** für fertige Projekte und geübte Werkzeuge.
 - **Hinweise für Erwachsene**, eingeklappt unter jedem Schritt.
+- **Profi-Werkstatt** für geübte Kinder ab etwa 10 Jahren: Wikingerschach, Werkzeugtrage und Katapult, mit Maschinen-Check und Karten für Kappsäge, Bohrmaschine, Stichsäge, Schwingschleifer, Kantenfräse und Gewindebuchse.
 
 Der Fortschritt wird nur im Browser des Geräts gespeichert. Es gibt kein Konto, und nichts wird verschickt.
 

@@ -82,6 +82,8 @@ export function checkedToday(pid) {
 export function setChecked(pid) {
   state.checks[pid] = today();
   const earned = award('sicher', false) ? ['sicher'] : [];
+  const p = projectById(pid);
+  if (p && p.pro && award('maschinen', false)) earned.push('maschinen');
   save();
   return earned;
 }

@@ -19,8 +19,8 @@ Der abgestimmte Plan steht in **`docs/plan-holzwurm.md`** (Rückfragen-Interview
 |---|---|
 | `index.html` | Einstieg, Kopfleiste `#head`, Inhalt `#app`, lädt `js/app.js` als Modul |
 | `css/app.css` | Warmes Holz-Design, Farben als CSS-Variablen, große Knöpfe (min. 52–68 px). Unter 760 px einspaltig |
-| `js/app.js` | Hash-Router (`#/`, `#/projekte`, `#/projekt/:id`, `#/projekt/:id/:n`, `#/projekt/:id/fertig`, `#/werkzeuge`, `#/werkzeug/:id?von=…`, `#/abzeichen`, `#/erwachsene`), alle Ansichten, Abzeichen-Fenster, Klick-Verteilung über `data-*`-Attribute |
-| `js/data.js` | Reine Inhalte: `AMPEL`, `CHECK_ITEMS`, `TOOLS`, `PROJECTS` (mit `steps: { id, title, ampel, tools, art, text, adult }`), `BADGES` |
+| `js/app.js` | Hash-Router (`#/`, `#/projekte`, `#/profi`, `#/projekt/:id`, `#/projekt/:id/:n`, `#/projekt/:id/fertig`, `#/werkzeuge`, `#/werkzeug/:id?von=…`, `#/abzeichen`, `#/erwachsene`), alle Ansichten, Abzeichen-Fenster, Klick-Verteilung über `data-*`-Attribute |
+| `js/data.js` | Reine Inhalte: `AMPEL`, `CHECK_ITEMS`, `MACHINE_CHECK_ITEMS`, `TOOLS` (Maschinen mit `pro: true`), `PROJECTS` (mit `steps: { id, title, ampel, tools, art, text, adult }`), `BADGES` |
 | `js/store.js` | Fortschritt in `localStorage` (Schlüssel `holzwurm`): abgehakte Schritte, Abzeichen mit Datum, Start-Check pro Projekt und Tag. Vergibt Abzeichen in `setDone()`/`setChecked()` |
 | `js/art.js` | SVG-Grafiken: `art(id)` für Szenen (200 × 140) und Hugo (120 × 120), `toolArt(id)` für Werkzeuge (100 × 100). Bausteine wie `board()`, `measure()`, `tool()` zum Wiederverwenden |
 | `js/speak.js` | Vorlesen über die Web Speech API, deutsche Stimme, Knopf schaltet zwischen Vorlesen und Stopp |
@@ -29,9 +29,10 @@ Der abgestimmte Plan steht in **`docs/plan-holzwurm.md`** (Rückfragen-Interview
 
 ## Abläufe
 
+- **Profi-Werkstatt:** Projekte und Werkzeuge mit `pro: true`. Sie stehen unter `#/profi` statt `#/projekte`, ihr Start-Check enthält zusätzlich `MACHINE_CHECK_ITEMS`. Kappsäge, Kantenfräse und Forstnerbohrer sind immer rot.
 - **Start-Check:** Pro Projekt und Tag. Ohne Check leitet ein Schritt-Aufruf zur Projektseite um (`ui.flash`).
-- **Abzeichen:** `sicher` beim ersten Start-Check, `p-<projekt>` wenn alle Schritte erledigt sind, `t-<werkzeug>` beim ersten erledigten grünen oder gelben Schritt mit diesem Werkzeug (rote Schritte zählen nicht, da arbeitet der Erwachsene).
-- **Neues Projekt:** in `PROJECTS` eintragen, Abzeichen `p-<id>` in `BADGES` ergänzen, Feld `yours` („dein …“) für die Fertig-Seite setzen, nötige Grafiken in `SCENE` in `js/art.js` zeichnen und in `tools/galerie.html` prüfen.
+- **Abzeichen:** `sicher` beim ersten Start-Check, `maschinen` beim ersten Check eines Profi-Projekts, `p-<projekt>` wenn alle Schritte erledigt sind, `t-<werkzeug>` beim ersten erledigten grünen oder gelben Schritt mit diesem Werkzeug (rote Schritte zählen nicht, da arbeitet der Erwachsene).
+- **Neues Projekt:** in `PROJECTS` eintragen (Profi-Projekt mit `pro: true`), Abzeichen `p-<id>` in `BADGES` ergänzen, Feld `yours` („dein …“) für die Fertig-Seite setzen, nötige Grafiken in `SCENE` in `js/art.js` zeichnen und in `tools/galerie.html` prüfen.
 
 ## Testen
 
