@@ -5,7 +5,7 @@ import { art, toolArt } from './art.js';
 import * as store from './store.js';
 import { speak, stop, canSpeak } from './speak.js';
 
-export const APP_VERSION = '0.3.0';
+export const APP_VERSION = '0.4.0';
 
 const app = document.getElementById('app');
 const head = document.getElementById('head');

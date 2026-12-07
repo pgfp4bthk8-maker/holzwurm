@@ -24,7 +24,7 @@ Der abgestimmte Plan steht in **`docs/plan-holzwurm.md`** (Rückfragen-Interview
 | `js/store.js` | Fortschritt in `localStorage` (Schlüssel `holzwurm`): abgehakte Schritte, Abzeichen mit Datum, Start-Check pro Projekt und Tag. Vergibt Abzeichen in `setDone()`/`setChecked()` |
 | `js/art.js` | SVG-Grafiken: `art(id)` für Szenen (200 × 140) und Hugo (120 × 120), `toolArt(id)` für Werkzeuge (100 × 100). Bausteine wie `board()`, `measure()`, `tool()` zum Wiederverwenden |
 | `js/speak.js` | Vorlesen über die Web Speech API, deutsche Stimme, Knopf schaltet zwischen Vorlesen und Stopp |
-| `tools/galerie.html` | Entwickler-Hilfe: zeigt alle Grafiken auf einer Seite |
+| `tools/galerie.html` | Entwickler-Hilfe: zeigt alle Grafiken auf einer Seite, mit `?ab=<id>` nur die ab dieser Grafik |
 | `tools/icon.html`, `tools/make-icons.sh` | Erzeugen die App-Symbole in `icons/` aus Hugo (Edge `--headless=old`, Pillow) |
 
 ## Abläufe

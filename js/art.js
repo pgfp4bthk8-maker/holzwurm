@@ -562,6 +562,162 @@ function cat(x, y) {
   </g>`;
 }
 
+// Mühle-Brett von oben. s = px je cm, Ursprung oben links (30 × 30 cm).
+const MUEHLE_P = [];
+for (const d of [2, 6, 10]) {
+  const a = d, b = 15, c = 30 - d;
+  for (const p of [[a, a], [b, a], [c, a], [c, b], [c, c], [b, c], [a, c], [a, b]]) MUEHLE_P.push(p);
+}
+function stone(x, y, r, dark) {
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${dark ? C.blue : C.wood}" ${S1}/><circle cx="${x}" cy="${y}" r="${(r * 0.55).toFixed(1)}" fill="none" stroke="${dark ? '#3a6ea5' : C.woodD}" stroke-width="1.2"/>`;
+}
+function muehleBoard(ox, oy, s, { lines = 'ink', holes = true, stones = false, crosses = false } = {}) {
+  const X = v => ox + v * s;
+  const Y = v => oy + v * s;
+  let out = `<rect x="${X(0)}" y="${Y(0)}" width="${30 * s}" height="${30 * s}" rx="${1.2 * s}" fill="${C.ply}" ${S}/>`;
+  if (lines) {
+    let d = '';
+    for (const q of [2, 6, 10]) d += `M${X(q)} ${Y(q)} H${X(30 - q)} V${Y(30 - q)} H${X(q)} Z `;
+    d += `M${X(15)} ${Y(2)} V${Y(10)} M${X(15)} ${Y(20)} V${Y(28)} M${X(2)} ${Y(15)} H${X(10)} M${X(20)} ${Y(15)} H${X(28)}`;
+    out += lines === 'pencil'
+      ? `<path d="${d}" fill="none" stroke="#9c8a70" stroke-width="1.4" stroke-dasharray="3 2"/>`
+      : `<path d="${d}" fill="none" stroke="${C.dark}" stroke-width="2.2"/>`;
+  }
+  if (crosses) for (const [x, y] of MUEHLE_P) out += cross(X(x), Y(y), 3, C.red);
+  if (holes) for (const [x, y] of MUEHLE_P) out += `<circle cx="${X(x)}" cy="${Y(y)}" r="${0.6 * s}" fill="${C.hard}" ${S1}/>`;
+  if (stones) {
+    for (const i of [0, 1, 13, 20, 6]) out += stone(X(MUEHLE_P[i][0]), Y(MUEHLE_P[i][1]), 1.25 * s, false);
+    for (const i of [4, 10, 11, 17, 22]) out += stone(X(MUEHLE_P[i][0]), Y(MUEHLE_P[i][1]), 1.25 * s, true);
+  }
+  return out;
+}
+
+// Pflanzkasten von vorne (64 × 32 cm mit Füßen). Ursprung links am Boden.
+function pflanzFront(ox, gy, s, plants = true) {
+  const X = v => ox + v * s;
+  const Y = h => gy - h * s;
+  let out = '';
+  if (plants) {
+    for (const x of [8, 14, 20]) out += `<path d="M${X(x)} ${Y(32)} Q${X(x) - 6} ${Y(42)} ${X(x) - 4} ${Y(50)} M${X(x)} ${Y(32)} Q${X(x) + 1} ${Y(44)} ${X(x) + 2} ${Y(53)} M${X(x)} ${Y(32)} Q${X(x) + 6} ${Y(41)} ${X(x) + 8} ${Y(47)}" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round"/>`;
+    for (const x of [30, 38]) {
+      out += `<ellipse cx="${X(x) - 5}" cy="${Y(36)}" rx="7" ry="4" fill="${C.green}" transform="rotate(-25 ${X(x) - 5} ${Y(36)})" ${S1}/><ellipse cx="${X(x) + 5}" cy="${Y(37)}" rx="7" ry="4" fill="${C.green}" transform="rotate(25 ${X(x) + 5} ${Y(37)})" ${S1}/>`;
+      out += `<path d="M${X(x) + 7} ${Y(34)} q4 6 0 9 q-4 -3 0 -9 Z" fill="${C.red}" ${S1}/>`;
+    }
+    out += flower(X(50), Y(32) - 26, C.pink) + flower(X(57), Y(32) - 20, C.yellow);
+  }
+  for (const x of [2, 57.5]) out += `<rect x="${X(x)}" y="${Y(3)}" width="${4.5 * s}" height="${3 * s}" fill="${C.woodD}" ${S1}/>`;
+  out += board(X(2), Y(32), 60 * s, 14.5 * s) + board(X(2), Y(17.5), 60 * s, 14.5 * s);
+  out += `<rect x="${X(0)}" y="${Y(32)}" width="${2 * s}" height="${29 * s}" fill="${C.woodD}" ${S}/><rect x="${X(62)}" y="${Y(32)}" width="${2 * s}" height="${29 * s}" fill="${C.woodD}" ${S}/>`;
+  for (const x of [4.25, 59.75]) for (const h of [7.5, 13, 22, 28]) out += `<circle cx="${X(x)}" cy="${Y(h)}" r="1.8" fill="${C.metalD}"/>`;
+  return out;
+}
+
+// Pflanzkasten von oben (64 × 25 cm). Ursprung oben links.
+function pflanzTop(ox, oy, s, { leisten = false, boden = false } = {}) {
+  const X = v => ox + v * s;
+  const Y = v => oy + v * s;
+  const r = (x, y, w, h, f, st = S) => `<rect x="${X(x)}" y="${Y(y)}" width="${w * s}" height="${h * s}" fill="${f}" ${st}/>`;
+  let out = r(2, 2, 60, 21, '#b98a5a', S1);
+  if (leisten) out += r(6.5, 2, 51, 2, C.hard, S1) + r(6.5, 21, 51, 2, C.hard, S1);
+  if (boden) {
+    for (const x of [8.4, 24.75, 41.1]) out += board(X(x), Y(2), 14.5 * s, 21 * s, C.wood, true);
+    for (const x of [7.45, 23.8, 40.2, 56.6]) out += `<path d="M${X(x)} ${Y(10)} q3 5 0 7 q-3 -2 0 -7 Z" fill="${C.blue}" ${S1}/>`;
+  }
+  out += r(2, 0, 60, 2, C.wood) + r(2, 23, 60, 2, C.wood);
+  for (const [x, y] of [[2, 2], [57.5, 2], [2, 18.5], [57.5, 18.5]]) out += r(x, y, 4.5, 4.5, C.woodD);
+  out += r(0, 0, 2, 25, C.wood) + r(62, 0, 2, 25, C.wood);
+  return out;
+}
+
+// Vogelfutterhaus von der langen Seite. Ursprung: Oberseite Boden links, s = px je cm.
+function futterSide(ox, oy, s, { panes = true, roof = true, open = false, seeds = true, rings = false, rand = true } = {}) {
+  const X = v => ox + v * s;
+  const Y = h => oy - h * s;
+  const r = (x1, h1, x2, h2, f, st = S) => `<rect x="${X(x1)}" y="${Y(h2)}" width="${(x2 - x1) * s}" height="${(h2 - h1) * s}" fill="${f}" ${st}/>`;
+  let out = '';
+  if (open) out += r(3, 11.5, 29, 22.6, C.woodDD);
+  out += r(4, -4, 6, -2, C.woodD, S1) + r(26, -4, 28, -2, C.woodD, S1);
+  out += board(X(0), Y(0), 32 * s, 2 * s);
+  out += `<polygon points="${X(3)},${Y(0)} ${X(5)},${Y(0)} ${X(5)},${Y(22.2)} ${X(4)},${Y(22.4)} ${X(3)},${Y(22.2)}" fill="${C.wood}" ${S}/>`;
+  out += `<polygon points="${X(27)},${Y(0)} ${X(29)},${Y(0)} ${X(29)},${Y(22.2)} ${X(28)},${Y(22.4)} ${X(27)},${Y(22.2)}" fill="${C.wood}" ${S}/>`;
+  if (seeds) {
+    let d = '';
+    for (let row = 0; row < 7; row++) {
+      for (let i = 0; i < 9; i++) {
+        const x = 6.2 + i * 2.4 + (row % 2) * 1.2;
+        const h = 0.7 + row * 1.25;
+        if (row === 0 && (i === 0 || i === 8)) continue;
+        d += `<ellipse cx="${X(x).toFixed(1)}" cy="${Y(h).toFixed(1)}" rx="${(0.75 * s).toFixed(1)}" ry="${(0.45 * s).toFixed(1)}" fill="${(i + row) % 3 ? '#4b4038' : '#e9dfcf'}" stroke="#2c241e" stroke-width="0.8" transform="rotate(${(i * 37 + row * 23) % 60 - 30} ${X(x).toFixed(1)} ${Y(h).toFixed(1)})"/>`;
+      }
+    }
+    out += d;
+  }
+  if (panes) {
+    out += `<rect x="${X(5)}" y="${Y(15)}" width="${22 * s}" height="${13 * s}" fill="#cfeaf5" opacity="0.55" stroke="${C.blue}" stroke-width="2"/>`;
+    out += `<path d="M${X(7)} ${Y(13)} L${X(10)} ${Y(10)} M${X(8)} ${Y(14)} L${X(9.5)} ${Y(12.5)}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  if (rand) out += board(X(0), Y(2), 32 * s, 2 * s);
+  if (roof && !open) out += board(X(3), Y(22.8), 26 * s, 11.3 * s, C.woodD);
+  if (open) {
+    out += r(3, 22.2, 29, 23, C.woodD, S1);
+    out += board(X(3), Y(34), 26 * s, 11 * s, C.wood);
+    for (const x of [6, 23]) out += r(x, 22.4, x + 3, 23.6, C.metal, S1);
+  }
+  if (rings) {
+    for (const x of [2.1, 29.9]) out += `<circle cx="${X(x)}" cy="${Y(18.5)}" r="${0.9 * s}" fill="none" stroke="${C.metalD}" stroke-width="2.2"/>`;
+  }
+  return out;
+}
+
+// Gartenbank. Seitenansicht von innen: vorne links, s = px je cm, gy = Boden.
+const T15 = Math.tan(Math.PI / 12);
+function bankSide(ox, gy, s, { seat = true, lehne = true, bolts = false } = {}) {
+  const P = (y, h) => `${(ox + y * s).toFixed(1)},${(gy - h * s).toFixed(1)}`;
+  const box = (y1, h1, y2, h2, f) => `<polygon points="${P(y1, h1)} ${P(y2, h1)} ${P(y2, h2)} ${P(y1, h2)}" fill="${f}" ${S}/>`;
+  const front = h => 21.4 + h * T15;
+  let out = `<polygon points="${P(21.4, 0)} ${P(26.06, 0)} ${P(26.06 + 67.6 * T15, 67.6)} ${P(front(67.6), 67.6)}" fill="${C.wood}" ${S}/>`;
+  out += box(0, 0, 4.5, 32, C.wood);
+  out += box(11.75, 10.5, 16.25, 15, C.woodD);
+  out += box(0, 6, 28, 10.5, C.hard) + box(0, 27.5, 35, 32, C.hard);
+  if (seat) for (const y of [0, 10, 20]) out += box(y, 32, y + 9.5, 34.7, C.wood);
+  if (lehne) {
+    const c = Math.cos(Math.PI / 12);
+    const n = [-c, Math.sin(Math.PI / 12)];
+    for (const top of [67.6, 55.5]) {
+      const h1 = top - 9.2;
+      const a = [front(h1), h1];
+      const b = [front(top), top];
+      out += `<polygon points="${P(a[0], a[1])} ${P(b[0], b[1])} ${P(b[0] + 2.7 * n[0], b[1] + 2.7 * n[1])} ${P(a[0] + 2.7 * n[0], a[1] + 2.7 * n[1])}" fill="${C.wood}" ${S}/>`;
+    }
+  }
+  if (bolts) {
+    for (const [y, h] of [[2.25, 29.75], [31.7, 29.75], [2.25, 8.25], [25.9, 8.25]]) {
+      const [x, yy] = P(y, h).split(',').map(Number);
+      out += `<circle cx="${x}" cy="${yy}" r="3.4" fill="${C.metalD}" ${S1}/>`;
+    }
+  }
+  return out;
+}
+
+// Gartenbank von vorne. x = -5 … 85 cm, s = px je cm, gy = Boden.
+function bankFront(ox, gy, s, { seat = true, lehne = true } = {}) {
+  const X = v => ox + (v + 5) * s;
+  const Y = h => gy - h * s;
+  const r = (x1, h1, x2, h2, f, st = S) => `<rect x="${X(x1)}" y="${Y(h2)}" width="${(x2 - x1) * s}" height="${(h2 - h1) * s}" fill="${f}" ${st}/>`;
+  let out = r(0, 0, 4.5, 67.6, C.woodD) + r(75.5, 0, 80, 67.6, C.woodD);
+  if (lehne) out += board(X(-5), Y(67.6), 90 * s, 9.2 * s) + board(X(-5), Y(55.5), 90 * s, 9.2 * s);
+  out += r(4.5, 10.5, 75.5, 15, C.woodD);
+  for (const [x1, x2] of [[4.5, 9], [71, 75.5]]) out += r(x1, 6, x2, 10.5, C.hard, S1) + r(x1, 27.5, x2, 32, C.hard, S1);
+  out += r(0, 0, 4.5, 32, C.wood) + r(75.5, 0, 80, 32, C.wood);
+  if (seat) {
+    const t = Y(34.7);
+    out += `<polygon points="${X(-5)},${t} ${X(85)},${t} ${X(83.5)},${t - 10} ${X(-3.5)},${t - 10}" fill="${C.wood}" ${S}/>`;
+    out += `<path d="M${X(-4.5)} ${t - 3.4} L${X(84.5)} ${t - 3.4} M${X(-4)} ${t - 6.8} L${X(84)} ${t - 6.8}" stroke="${C.woodDD}" stroke-width="1.4"/>`;
+    out += r(-5, 32, 85, 34.7, C.woodD);
+  }
+  return out;
+}
+
 // ---------- Szenen (200 × 140) ----------
 
 const SCENE = {
@@ -1123,6 +1279,227 @@ const SCENE = {
       <path d="M32 52 L168 52" stroke="#fff" stroke-width="3"/>
       ${ply(30, 22, 140, 6)}
       <path d="M60 4 L60 18 M54 12 L60 18 L66 12 M140 4 L140 18 M134 12 L140 18 L146 12" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  },
+  // ---------- Etappe 3 ----------
+  muehle() {
+    let side = '';
+    for (let i = 0; i < 4; i++) side += stone(20, 30 + i * 22, 9, false) + stone(180, 30 + i * 22, 9, true);
+    return `${muehleBoard(40, 10, 4, { stones: true })}${side}`;
+  },
+  'muehle-zeichnen'() {
+    let t = '';
+    for (const [d, txt] of [[2, '2 cm'], [6, '6 cm'], [10, '10 cm']]) {
+      const y = 12 + d * 3.9;
+      t += `<path d="M${50 + d * 3.9 - 3} ${y} L30 ${y}" stroke="${C.greenD}" stroke-width="1.6" stroke-dasharray="3 2"/>` + label(18, y + 4, txt, 10);
+    }
+    return `${muehleBoard(50, 12, 3.9, { lines: 'pencil', holes: false, crosses: true })}${t}${pencil(172, 132, 225)}`;
+  },
+  'muehle-bohren'() {
+    return `${tableTop(118)}
+      <rect x="36" y="104" width="128" height="14" fill="${C.woodD}" ${S}/>
+      ${ply(30, 90, 140, 14)}
+      ${drillDown(100, 92, 0.8, 'bohrmaschine')}
+      <rect x="99" y="82" width="12" height="5" rx="1" fill="${C.yellow}" ${S1}/>
+      ${goggles(4, 4, 0.8)}
+      <circle cx="166" cy="40" r="26" fill="#fff" ${S}/>
+      ${ply(146, 38, 40, 14)}
+      <rect x="160" y="37" width="12" height="5" fill="${C.dark}"/>
+      ${label(166, 82, '3 mm tief', 12)}`;
+  },
+  'muehle-linien'() {
+    return `${muehleBoard(30, 10, 4, { lines: 'ink', holes: true })}
+      <g transform="rotate(-35 156 110)">
+        <rect x="156" y="104" width="40" height="12" rx="3" fill="${C.dark}" ${S1}/>
+        <polygon points="156,107 147,110 156,113" fill="${C.dark}"/>
+        <rect x="184" y="104" width="12" height="12" rx="3" fill="#fff" ${S1}/>
+      </g>`;
+  },
+  'muehle-steine'() {
+    let d = '';
+    [[146, 30], [174, 30], [146, 58], [174, 58], [146, 86], [174, 86]].forEach(([x, y], i) => { d += stone(x, y, 11, i % 2 === 1); });
+    return `${tableTop(118)}
+      <rect x="8" y="78" width="118" height="26" fill="${C.woodD}" ${S}/>
+      <rect x="84" y="78" width="4" height="26" fill="${C.dark}"/>
+      <rect x="2" y="84" width="128" height="20" rx="10" fill="${C.wood}" ${S}/>
+      <ellipse cx="126" cy="94" rx="4" ry="9" fill="${C.woodD}" ${S1}/>
+      <rect x="8" y="104" width="118" height="14" fill="${C.woodDD}" ${S}/>
+      ${tool('saege', 43.5, 29.5, 0.75, -18)}
+      ${dashed(86, 70, 86, 104, C.red)}
+      ${d}${label(160, 110, '1 cm dick', 11)}`;
+  },
+  pflanzkasten() {
+    return `<rect x="0" y="0" width="200" height="140" fill="${C.sky}"/>
+      ${sun(172, 26, 12)}
+      <rect x="-4" y="122" width="208" height="22" fill="${C.green}" ${S}/>
+      ${pflanzFront(23, 124, 2.4, true)}`;
+  },
+  'pflanz-seite'() {
+    const s = 2.4;
+    const ox = 28;
+    const oy = 20;
+    const post = x => `<rect x="${x}" y="${oy}" width="${4.5 * s}" height="${32 * s}" fill="${C.woodD}" ${S}/>`;
+    const hidden = x => `<rect x="${x}" y="${oy}" width="${4.5 * s}" height="${29 * s}" fill="none" stroke="${C.line}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    let screws = '';
+    for (const x of [ox + 5.4, ox + 138.6]) for (const y of [oy + 9, oy + 26, oy + 44, oy + 61]) screws += `<circle cx="${x}" cy="${y}" r="2.4" fill="${C.metalD}"/>`;
+    return `${post(ox)}${post(ox + 133.2)}
+      ${board(ox, oy, 144, 34.8)}${board(ox, oy + 34.8, 144, 34.8)}
+      ${hidden(ox)}${hidden(ox + 133.2)}${screws}
+      ${measure(ox, 112, ox + 144, 112, '', 0, 0)}${label(100, 130, '60 cm', 12)}
+      ${label(186, 110, '3 cm', 10)}<path d="M166 93 L178 101" stroke="${C.line}" stroke-width="1.4"/>`;
+  },
+  'pflanz-kasten'() {
+    return `${pflanzTop(23, 34, 2.4)}
+      ${tool('winkel', 14, 80, 0.5)}
+      ${tool('akkubohrer', 146, 94, 0.42)}
+      ${label(100, 24, 'Ecken rechtwinklig?', 12)}`;
+  },
+  'pflanz-boden'() {
+    return `${pflanzTop(17, 34, 2.6, { leisten: true, boden: true })}
+      ${label(100, 22, 'Lücken für das Wasser', 12)}
+      ${label(100, 122, 'Leisten unten an den langen Seiten', 11)}`;
+  },
+  'pflanz-folie'() {
+    let dots = '';
+    for (let y = 44; y < 116; y += 8) for (let x = 30; x < 172; x += 8) dots += `<circle cx="${x + ((y / 8) % 2) * 4}" cy="${y}" r="2.2" fill="#6b6b6b"/>`;
+    return `${board(20, 26, 160, 92)}
+      <rect x="24" y="38" width="152" height="80" fill="#4a4a4a" ${S1}/>${dots}
+      ${measure(186, 26, 186, 38, '', 0, 0)}${label(186, 18, '2 cm', 10)}
+      <g transform="rotate(-12 120 40)">
+        <rect x="96" y="22" width="56" height="16" rx="5" fill="${C.red}" ${S}/>
+        <rect x="98" y="38" width="52" height="8" rx="2" fill="${C.metalD}" ${S1}/>
+      </g>`;
+  },
+  futterhaus() {
+    return `<rect x="0" y="0" width="200" height="140" fill="${C.sky}"/>
+      <path d="M-4 10 Q60 4 120 12 T204 8" fill="none" stroke="${C.bark}" stroke-width="9" stroke-linecap="round"/>
+      <path d="M44.4 48 L47 31 L100 10 L153 31 L155.6 48" fill="none" stroke="${C.metalD}" stroke-width="1.8"/>
+      ${futterSide(36, 122, 4, { rings: true })}
+      ${blueTit(166, 102, 0.8)}`;
+  },
+  giebel() {
+    const s = 4.6;
+    const ox = 66;
+    const oy = 16;
+    const w = 14.5 * s;
+    const yp = oy + 8 * s;
+    return `${board(ox, oy, w, 23 * s, C.wood, true)}
+      <polygon points="${ox},${oy} ${ox + w / 2},${oy} ${ox},${yp}" fill="${C.line}" opacity="0.15"/>
+      <polygon points="${ox + w / 2},${oy} ${ox + w},${oy} ${ox + w},${yp}" fill="${C.line}" opacity="0.15"/>
+      ${dashed(ox, yp, ox + w / 2, oy, C.red)}${dashed(ox + w / 2, oy, ox + w, yp, C.red)}
+      <circle cx="${ox}" cy="${yp}" r="3.2" fill="${C.red}"/><circle cx="${ox + w}" cy="${yp}" r="3.2" fill="${C.red}"/><circle cx="${ox + w / 2}" cy="${oy}" r="3.2" fill="${C.red}"/>
+      ${measure(ox + w + 14, oy + 23 * s, ox + w + 14, yp, '', 0, 0)}${label(ox + w + 38, oy + 70, '15 cm', 12)}
+      ${label(ox + w / 2, oy - 4, 'Mitte', 10)}
+      ${pencil(ox - 4, yp + 2, 215)}`;
+  },
+  'futter-boden'() {
+    const s = 3.8;
+    const ox = 39;
+    const oy = 12;
+    const X = v => ox + v * s;
+    const Y = v => oy + v * s;
+    let screws = '';
+    for (const x of [5, 27]) for (const y of [4, 10.5, 19, 25.5]) screws += `<circle cx="${X(x)}" cy="${Y(y)}" r="2.2" fill="${C.metalD}"/>`;
+    return `${board(X(0), Y(0), 32 * s, 14.5 * s)}${board(X(0), Y(15), 32 * s, 14.5 * s)}
+      <rect x="${X(4)}" y="${Y(0)}" width="${2 * s}" height="${29.5 * s}" fill="none" stroke="${C.line}" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <rect x="${X(26)}" y="${Y(0)}" width="${2 * s}" height="${29.5 * s}" fill="none" stroke="${C.line}" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <rect x="${X(0)}" y="${Y(0)}" width="${32 * s}" height="${2 * s}" fill="${C.hard}" ${S1}/>
+      <rect x="${X(0)}" y="${Y(27.5)}" width="${32 * s}" height="${2 * s}" fill="${C.hard}" ${S1}/>
+      ${screws}
+      <path d="M${X(12)} ${Y(14.2)} q3 5 0 7 q-3 -2 0 -7 Z M${X(20)} ${Y(14.2)} q3 5 0 7 q-3 -2 0 -7 Z" fill="${C.blue}" ${S1}/>
+      ${label(X(16), 134, 'Spalt für das Regenwasser', 11)}`;
+  },
+  schlitz() {
+    const s = 5;
+    const ox = 34;
+    const oy = 128;
+    const X = v => ox + v * s;
+    const Y = h => oy - h * s;
+    const leiste = x => `<rect x="${X(x)}" y="${Y(15)}" width="${s}" height="${15 * s}" fill="${C.hard}" ${S1}/>`;
+    return `<polygon points="${X(0)},${Y(0)} ${X(14.5)},${Y(0)} ${X(14.5)},${Y(15)} ${X(7.25)},${Y(22.25)} ${X(0)},${Y(15)}" fill="${C.wood}" ${S}/>
+      ${grainV(X(0), Y(15), 14.5 * s, 15 * s)}
+      ${leiste(0)}${leiste(1.7)}${leiste(11.8)}${leiste(13.5)}
+      <circle cx="${X(1.35)}" cy="${Y(2)}" r="2" fill="${C.metalD}"/><circle cx="${X(13.15)}" cy="${Y(2)}" r="2" fill="${C.metalD}"/>
+      <rect x="${X(12.95)}" y="${Y(21)}" width="2" height="${9 * s}" fill="#cfeaf5" stroke="${C.blue}" stroke-width="1.6"/>
+      ${measure(X(0) - 10, Y(0), X(0) - 10, Y(2), '', 0, 0)}${label(X(0) - 18, Y(1) + 18, '2 cm', 10)}
+      ${tool('hammer', 120, 34, 0.6, -20)}`;
+  },
+  'futter-giebel'() {
+    return `${futterSide(36, 112, 4, { panes: false, roof: false, seeds: false })}
+      ${measure(56, 70, 144, 70, '', 0, 0)}${label(100, 64, '22 cm', 12)}
+      <path d="M52 8 L52 18 M46 12 L52 18 L58 12 M148 8 L148 18 M142 12 L148 18 L154 12" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  },
+  'futter-scheiben'() {
+    return `${futterSide(36, 112, 4, { roof: false, seeds: false, rand: false })}
+      ${measure(150, 112, 150, 104, '', 0, 0)}${label(176, 112, '2 cm', 11)}
+      <path d="M100 6 L100 40 M93 33 L100 40 L107 33" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  },
+  'futter-dach'() {
+    return `${futterSide(36, 126, 3.4, { open: true })}
+      <path d="M176 18 Q186 40 172 52" fill="none" stroke="${C.greenD}" stroke-width="2.4" stroke-dasharray="5 4"/>
+      <path d="M180 48 L172 52 L172 43" fill="none" stroke="${C.greenD}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+`;
+  },
+  'futter-platz'() {
+    return `<rect x="0" y="0" width="200" height="140" fill="${C.sky}"/>
+      <rect x="0" y="124" width="200" height="16" fill="${C.green}" ${S}/>
+      <rect x="12" y="-4" width="22" height="130" fill="${C.bark}" ${S}/>
+      <path d="M30 22 Q90 14 150 22" fill="none" stroke="${C.bark}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="150" cy="16" r="16" fill="${C.green}" opacity="0.55"/><circle cx="60" cy="10" r="18" fill="${C.green}" opacity="0.55"/>
+      <path d="M69.4 55.3 L71 46 L100 21 L129 46 L130.6 55.3" fill="none" stroke="${C.metalD}" stroke-width="1.6"/>
+      ${futterSide(64.8, 96, 2.2, { rings: true })}
+      ${blueTit(136, 86, 0.5)}
+      ${measure(142, 106, 142, 124, '', 0, 0)}${label(170, 118, 'mind. 1,5 m', 10)}
+      ${cat(66, 124)}`;
+  },
+  bank() {
+    return `<rect x="0" y="0" width="200" height="140" fill="${C.sky}"/>
+      <rect x="-4" y="122" width="208" height="22" fill="${C.green}" ${S}/>
+      ${bankFront(21, 126, 1.75)}
+      ${flower(8, 100, C.pink)}${flower(192, 98, C.yellow)}`;
+  },
+  'bank-schraeg'() {
+    return `${tableTop(118)}
+      ${tool('kappsaege', 56, 4, 0.7)}
+      <polygon points="25,72 175,72 181.4,96 31.4,96" fill="${C.wood}" ${S}/>
+      ${grain(30, 72, 145, 24)}
+      ${dashed(22, 60, 34.6, 108, C.red)}${dashed(172, 60, 184.6, 108, C.red)}
+      <line x1="175" y1="60" x2="175" y2="108" stroke="${C.metalD}" stroke-width="1.6" stroke-dasharray="3 3"/>
+      <path d="M175 64 A10 10 0 0 1 178 63.5" fill="none" stroke="${C.line}" stroke-width="1.6"/>
+      ${label(188, 56, '15°', 12)}
+      ${goggles(4, 4, 0.6)}${earmuffs(160, 4, 0.55)}`;
+  },
+  'bank-seite'() {
+    return `<rect x="-4" y="120" width="208" height="24" fill="#e8d3b0" ${S}/>${bankSide(62, 120, 1.7, { seat: false, lehne: false })}
+      ${measure(62, 128, 106.3, 128, '', 0, 0)}${label(130, 134, '26 cm', 11)}
+      ${measure(50, 120, 50, 109.8, '', 0, 0)}${label(32, 118, '6 cm', 11)}`;
+  },
+  'bank-bohren'() {
+    return `<rect x="-4" y="120" width="208" height="24" fill="#e8d3b0" ${S}/>${bankSide(62, 120, 1.7, { seat: false, lehne: false, bolts: true })}
+      ${tool('bohrmaschine', 120, 30, 0.7)}
+      ${goggles(4, 4, 0.7)}`;
+  },
+  'bank-strebe'() {
+    return `${bankFront(19, 132, 1.8, { seat: false, lehne: false })}
+      <path d="M40 74 L40 98 M33 91 L40 98 L47 91 M160 74 L160 98 M153 91 L160 98 L167 91" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${label(100, 98, 'Längsstrebe', 11)}`;
+  },
+  'bank-sitz'() {
+    const s = 1.8;
+    const X = v => 19 + (v + 5) * s;
+    let out = `<rect x="${X(0)}" y="20" width="${4.5 * s}" height="88" fill="none" stroke="${C.line}" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <rect x="${X(75.5)}" y="20" width="${4.5 * s}" height="88" fill="none" stroke="${C.line}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    for (const y of [30, 51, 72]) {
+      out += board(X(-5), y, 90 * s, 17);
+      for (const x of [6.75, 73.25]) out += `<circle cx="${X(x)}" cy="${y + 5}" r="2" fill="${C.metalD}"/><circle cx="${X(x)}" cy="${y + 12}" r="2" fill="${C.metalD}"/>`;
+    }
+    return `${out}
+      ${measure(X(-5), 104, X(0), 104, '', 0, 0)}${label(X(-2.5) + 4, 122, '5 cm', 11)}
+      <path d="M130 48.5 L150 14" stroke="${C.line}" stroke-width="1.4"/>${label(164, 12, '0,5 cm', 11)}`;
+  },
+  'bank-lehne'() {
+    return `<rect x="-4" y="120" width="208" height="24" fill="#e8d3b0" ${S}/>${bankSide(52, 124, 1.7)}
+      <path d="M112 26 L136 20" stroke="${C.line}" stroke-width="1.4"/>${label(152, 22, '3 cm', 11)}
+      ${tool('akkubohrer', 130, 50, 0.55)}`;
   },
 };
 

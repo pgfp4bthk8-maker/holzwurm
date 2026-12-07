@@ -20,8 +20,11 @@
     const ids = ['hugo', 'hugo-check', 'hugo-profi'];
     for (const p of PROJECTS) if (!ids.includes(p.art)) ids.push(p.art);
     for (const p of PROJECTS) for (const s of p.steps) if (!ids.includes(s.art)) ids.push(s.art);
+    // ?ab=<id> zeigt nur die Grafiken ab dieser id (ohne Werkzeuge), praktisch für neue Projekte
+    const ab = new URLSearchParams(location.search).get('ab');
+    if (ab && ids.includes(ab)) ids.splice(0, ids.indexOf(ab));
     let h = ids.map(id => `<figure>${art(id) || '<b>FEHLT</b>'}<figcaption>${id}</figcaption></figure>`).join('');
-    h += TOOLS.map(t => `<figure>${toolArt(t.id)}<figcaption>${t.id}</figcaption></figure>`).join('');
+    if (!ab) h += TOOLS.map(t => `<figure>${toolArt(t.id)}<figcaption>${t.id}</figcaption></figure>`).join('');
     document.getElementById('g').innerHTML = h;
   </script>
 </body>

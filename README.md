@@ -11,7 +11,7 @@ Eine Web-App, mit der Kinder (etwa 6 bis 10 Jahre) zusammen mit einem Erwachsene
 - **Vorlesen** mit der eingebauten Stimme des Geräts.
 - **Abzeichen** für fertige Projekte und geübte Werkzeuge.
 - **Hinweise für Erwachsene**, eingeklappt unter jedem Schritt.
-- **Profi-Werkstatt** für geübte Kinder ab etwa 10 Jahren: sieben Projekte vom Holzauto bis zum Tritthocker, mit Maschinen-Check und Karten für Kappsäge, Bohrmaschine, Stichsäge, Schwingschleifer, Kantenfräse und Gewindebuchse.
+- **Profi-Werkstatt** für geübte Kinder ab etwa 10 Jahren: elf Projekte vom Holzauto bis zur Gartenbank, mit Maschinen-Check und Karten für Kappsäge, Bohrmaschine, Stichsäge, Schwingschleifer, Kantenfräse und Gewindebuchse.
 
 Der Fortschritt wird nur im Browser des Geräts gespeichert. Es gibt kein Konto, und nichts wird verschickt.
 

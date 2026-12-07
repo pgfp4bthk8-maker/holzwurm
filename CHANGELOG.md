@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.4.0 – 07.12.2026
+- **Vier neue Projekte in der Profi-Werkstatt, diesmal für draußen und den Garten:**
+  - Mühle-Brett (leicht): Spielbrett mit 24 gebohrten Mulden und 18 selbst gesägten Spielsteinen, mit Spielregeln
+  - Pflanzkasten (leicht): Kasten aus Lärchenholz mit Eckpfosten und Füßen, für Kräuter und Erdbeeren
+  - Vogelfutterhaus (mittel): Häuschen mit Futtersilo aus Plexiglas und Klappdach, mit Tipps für den richtigen Platz
+  - Gartenbank mit Lehne (anspruchsvoll): Kinderbank mit schrägen Hinterbeinen und Schlossschrauben, zum Schluss mit Belastungstest durch den Erwachsenen
+- Für draußen sehen die Anleitungen wetterfestes Holz ohne Gift vor: Lärche oder Douglasie mit Edelstahlschrauben.
+- **4 neue Abzeichen**, jetzt sind es 29.
+- Viele neue Bilder zu den Bauschritten.
+
 ## 0.3.0 – 06.12.2026
 - **Vier neue Projekte in der Profi-Werkstatt:**
   - Holzauto (leicht): kleines Auto aus Kantholz mit Rädern, die sich drehen

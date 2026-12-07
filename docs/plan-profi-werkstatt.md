@@ -21,7 +21,8 @@ Abgestimmt im Rückfragen-Interview vom 06.12.2026.
 
 1. **Version 0.2.0:** Wikingerschach (leicht), Werkzeugtrage (mittel), Katapult (anspruchsvoll, zerlegbar mit Gewindebuchsen).
 2. **Version 0.3.0:** Holzauto (leicht), Murmelbahn (leicht), Schatzkiste (mittel, Scharnier), Tritthocker (anspruchsvoll).
-3. Danach je 3 bis 4 Projekte aus: Solitär- bzw. Mühle-Brett, zerlegbares Regal, Tablet- bzw. Notenständer, Schreibtisch-Ordner, Garderobe, Vogelfutterhaus, Pflanzkasten, Sitzbank.
+3. **Version 0.4.0 (Draußen & Garten, abgestimmt am 07.12.2026):** Mühle-Brett (leicht), Pflanzkasten (leicht), Vogelfutterhaus mit Futtersilo und Klappdach (mittel), Gartenbank mit Lehne in Kindergröße, 90 cm (anspruchsvoll). Holz für draußen: Lärche oder Douglasie, Edelstahlschrauben. Das Mühle-Brett aus Multiplex.
+4. Danach noch offen: zerlegbares Regal, Tablet- bzw. Notenständer, Schreibtisch-Ordner, Garderobe.
 
 ## Bewusst nicht
 
