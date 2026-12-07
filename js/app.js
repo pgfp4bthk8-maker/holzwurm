@@ -5,7 +5,7 @@ import { art, toolArt } from './art.js';
 import * as store from './store.js';
 import { speak, stop, canSpeak } from './speak.js';
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 
 const app = document.getElementById('app');
 const head = document.getElementById('head');
@@ -89,7 +89,8 @@ function projectCards(list) {
 }
 
 const KIDS = PROJECTS.filter(p => !p.pro);
-const PROS = PROJECTS.filter(p => p.pro);
+// Profi-Projekte nach Schwierigkeit sortiert (bei gleicher Stufe in der Reihenfolge aus data.js)
+const PROS = PROJECTS.filter(p => p.pro).sort((a, b) => a.level - b.level);
 
 // ---------- Ansichten ----------
 // Jede Ansicht liefert { title, back, html } oder null (wenn sie umgeleitet hat).

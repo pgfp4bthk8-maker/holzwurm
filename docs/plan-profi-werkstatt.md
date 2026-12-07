@@ -20,7 +20,8 @@ Abgestimmt im Rückfragen-Interview vom 06.12.2026.
 ## Etappen
 
 1. **Version 0.2.0:** Wikingerschach (leicht), Werkzeugtrage (mittel), Katapult (anspruchsvoll, zerlegbar mit Gewindebuchsen).
-2. Danach je 3 bis 4 Projekte aus: Murmelbahn, Holzauto, Solitär- bzw. Mühle-Brett, Tritthocker, zerlegbares Regal, Tablet- bzw. Notenständer, Schatzkiste, Schreibtisch-Ordner, Garderobe, Vogelfutterhaus, Pflanzkasten, Sitzbank.
+2. **Version 0.3.0:** Holzauto (leicht), Murmelbahn (leicht), Schatzkiste (mittel, Scharnier), Tritthocker (anspruchsvoll).
+3. Danach je 3 bis 4 Projekte aus: Solitär- bzw. Mühle-Brett, zerlegbares Regal, Tablet- bzw. Notenständer, Schreibtisch-Ordner, Garderobe, Vogelfutterhaus, Pflanzkasten, Sitzbank.
 
 ## Bewusst nicht
 

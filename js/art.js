@@ -397,6 +397,64 @@ function drillUp(tx, ty, s = 0.5, id = 'akkubohrer') {
   return `<g transform="translate(${tx - 35.5 * s} ${ty - 2 * s}) scale(${s}) rotate(-90 50 50)">${TOOL[id]()}</g>`;
 }
 
+// Forstnerbohrer senkrecht in eine Platte, rechts oben das Loch in Groß
+function forstner(text, r) {
+  return `${tableTop(114)}
+    <rect x="36" y="100" width="128" height="14" fill="${C.woodD}" ${S}/>
+    ${ply(30, 86, 140, 14)}
+    ${drillDown(100, 76, 0.8, 'bohrmaschine')}
+    <rect x="92" y="74" width="16" height="12" rx="2" fill="${C.metalD}" ${S}/>
+    ${goggles(4, 4, 0.8)}
+    <circle cx="168" cy="38" r="24" fill="#fff" ${S}/>
+    <circle cx="168" cy="38" r="${r}" fill="${C.dark}"/>
+    ${label(168, 76, text)}`;
+}
+
+// Holzauto von der Seite, Front rechts. 7 px je cm, Boden bei y = 70.
+function autoSide({ wheels = true, cabin = true, cabinLift = 0 } = {}) {
+  const wheel = x => `<circle cx="${x}" cy="52.5" r="17.5" fill="${C.ply}" ${S}/><circle cx="${x}" cy="52.5" r="10" fill="none" stroke="#d8c08a" stroke-width="1.6"/><circle cx="${x}" cy="52.5" r="4" fill="${C.hard}" ${S1}/>`;
+  return `${board(0, 31.5, 140, 31.5)}
+    ${cabin ? `<g transform="translate(0 ${-cabinLift})"><polygon points="60,31.5 60,0 98,0 116,31.5" fill="${C.wood}" ${S}/>
+      <polygon points="68,8 68,24 104,24 95,8" fill="#bfe3f2" ${S1}/><line x1="84" y1="8" x2="84" y2="24" stroke="${C.line}" stroke-width="2"/></g>` : ''}
+    <circle cx="134" cy="40" r="3" fill="${C.yellow}" ${S1}/>
+    ${wheels ? wheel(24.5) + wheel(115.5) : ''}`;
+}
+
+// Murmelbahn von vorne. s = px je cm, Ursprung oben links der Rückwand (40 × 60 cm).
+const MURMEL = [
+  { x1: 2, x2: 32, y: x => 8 + x / 10 },
+  { x1: 8, x2: 38, y: x => 24 - x / 10 },
+  { x1: 2, x2: 32, y: x => 32 + x / 10 },
+  { x1: 8, x2: 38, y: x => 48 - x / 10 },
+  { x1: 2, x2: 38, y: () => 56 },
+];
+function murmelBoard(ox, oy, s, { parts = true, lines = false, holes = false, marbles = true } = {}) {
+  const X = v => ox + v * s;
+  const Y = v => oy + v * s;
+  let out = ply(X(0), Y(0), 40 * s, 60 * s);
+  if (lines) {
+    for (const b of MURMEL) out += dashed(X(0), Y(b.y(0)), X(40), Y(b.y(40)), C.red);
+  }
+  if (holes) {
+    const hx = [[8, 26], [14, 32], [8, 26], [14, 32], [6, 20, 34]];
+    MURMEL.forEach((b, i) => { for (const x of hx[i]) out += `<circle cx="${X(x)}" cy="${Y(b.y(x) + 1)}" r="2.2" fill="${C.dark}"/>`; });
+    for (const y of [10, 30, 50]) out += `<circle cx="${X(1)}" cy="${Y(y)}" r="2.2" fill="${C.dark}"/><circle cx="${X(39)}" cy="${Y(y)}" r="2.2" fill="${C.dark}"/>`;
+  }
+  if (parts) {
+    out += `<rect x="${X(0)}" y="${Y(0)}" width="${2 * s}" height="${60 * s}" fill="${C.wood}" ${S1}/><rect x="${X(38)}" y="${Y(0)}" width="${2 * s}" height="${60 * s}" fill="${C.wood}" ${S1}/>`;
+    for (const b of MURMEL) {
+      const a = b.y(b.x1);
+      const c = b.y(b.x2);
+      out += `<polygon points="${X(b.x1)},${Y(a)} ${X(b.x2)},${Y(c)} ${X(b.x2)},${Y(c + 2)} ${X(b.x1)},${Y(a + 2)}" fill="${C.wood}" ${S1}/>`;
+      out += `<line x1="${X(b.x1) + 2}" y1="${Y(a - 0.5)}" x2="${X(b.x2) - 2}" y2="${Y(c - 0.5)}" stroke="${C.hard}" stroke-width="${s}" stroke-linecap="round"/>`;
+    }
+  }
+  if (marbles) {
+    out += `<circle cx="${X(5)}" cy="${Y(7.6)}" r="${0.8 * s}" fill="${C.blue}" ${S1}/><circle cx="${X(20)}" cy="${Y(55.2)}" r="${0.8 * s}" fill="${C.red}" ${S1}/><circle cx="${X(26)}" cy="${Y(55.2)}" r="${0.8 * s}" fill="${C.green}" ${S1}/>`;
+  }
+  return out;
+}
+
 // Werkzeugtrage von der langen Seite, Griff um dx verschoben
 function trageSide(dx = 0, withTools = true) {
   return `${withTools ? `<rect x="96" y="50" width="8" height="40" fill="${C.yellow}" ${S1}/>
@@ -782,15 +840,10 @@ const SCENE = {
     return sideBase(0) + tool('stichsaege', 144, 21.6, 0.6) + goggles(4, 4, 0.7) + earmuffs(48, 4, 0.6);
   },
   griffloch() {
-    return `${tableTop(114)}
-      <rect x="36" y="100" width="128" height="14" fill="${C.woodD}" ${S}/>
-      ${ply(30, 86, 140, 14)}
-      ${drillDown(100, 76, 0.8, 'bohrmaschine')}
-      <rect x="92" y="74" width="16" height="12" rx="2" fill="${C.metalD}" ${S}/>
-      ${goggles(4, 4, 0.8)}
-      <circle cx="168" cy="38" r="24" fill="#fff" ${S}/>
-      <circle cx="168" cy="38" r="9" fill="${C.dark}"/>
-      ${label(168, 76, '25 mm')}`;
+    return forstner('25 mm', 9);
+  },
+  'forstner-30'() {
+    return forstner('30 mm', 11);
   },
   'wangen-bohren'() {
     return `${tableTop(118)}
@@ -887,6 +940,189 @@ const SCENE = {
       <path d="M36 52 Q100 -14 166 70" fill="none" stroke="${C.pink}" stroke-width="2.2" stroke-dasharray="5 5"/>
       ${pompom(112, 22, 7)}
       ${cups(166, 122)}`;
+  },
+  // ---------- Etappe 2 ----------
+  auto() {
+    return `<rect x="0" y="0" width="200" height="140" fill="${C.sky}"/>
+      <rect x="-4" y="118" width="208" height="26" fill="#d9c9a8" ${S}/>
+      <g transform="translate(36 48)">${autoSide()}</g>
+      <path d="M8 76 L28 76 M4 90 L26 90 M12 104 L30 104" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round"/>`;
+  },
+  'auto-achsen'() {
+    return `${board(20, 50, 160, 36)}
+      ${cross(48, 74, 5)}${cross(152, 74, 5)}
+      ${dashed(48, 50, 48, 86)}${dashed(152, 50, 152, 86)}
+      ${measure(20, 104, 48, 104, '', 0, 0)}${label(34, 122, '3,5 cm', 11)}
+      ${measure(152, 104, 180, 104, '', 0, 0)}${label(166, 122, '3,5 cm', 11)}
+      ${measure(100, 74, 100, 86, '', 0, 0)}${label(100, 104, '1,5 cm', 11)}
+      ${pencil(118, 40, 200)}`;
+  },
+  'auto-bohren'() {
+    return `${tableTop(118)}
+      <rect x="40" y="104" width="120" height="14" fill="${C.woodD}" ${S}/>
+      ${board(56, 66, 88, 38, C.wood, true)}
+      <rect x="150" y="52" width="7" height="80" fill="${C.metal}" ${S}/>
+      <rect x="132" y="52" width="25" height="8" rx="2" fill="${C.metalD}" ${S}/>
+      <rect x="134" y="60" width="8" height="6" fill="${C.metalD}" ${S}/>
+      ${drillDown(88, 66, 0.8, 'bohrmaschine')}
+      ${dashed(88, 70, 88, 102, C.red)}
+      ${goggles(4, 4, 0.8)}
+      ${label(172, 30, '10 mm')}`;
+  },
+  lochsaege() {
+    let teeth = '';
+    for (let x = 82; x < 118; x += 4) teeth += `L${x + 2} 94 L${x + 4} 90 `;
+    return `${tableTop(118)}
+      <rect x="36" y="104" width="128" height="14" fill="${C.woodD}" ${S}/>
+      ${ply(30, 90, 140, 14)}
+      ${drillDown(100, 58, 0.72, 'bohrmaschine')}
+      <rect x="97" y="56" width="6" height="12" fill="${C.metalD}" ${S1}/>
+      <rect x="82" y="66" width="36" height="24" fill="${C.metal}" ${S1}/>
+      <path d="M82 90 ${teeth}" fill="none" stroke="${C.line}" stroke-width="1.4"/>
+      ${goggles(4, 4, 0.8)}
+      <circle cx="168" cy="40" r="20" fill="${C.ply}" ${S}/><circle cx="168" cy="40" r="3" fill="${C.dark}"/>
+      <circle cx="150" cy="68" r="14" fill="${C.ply}" ${S1}/><circle cx="150" cy="68" r="2.4" fill="${C.dark}"/>`;
+  },
+  raeder() {
+    let w = '';
+    for (const [x, y] of [[36, 46], [84, 46], [36, 96], [84, 96]]) w += `<circle cx="${x}" cy="${y}" r="21" fill="${C.ply}" ${S}/><circle cx="${x}" cy="${y}" r="12" fill="none" stroke="#d8c08a" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="5" fill="${C.dark}"/>`;
+    return `${w}
+      <rect x="122" y="40" width="70" height="12" rx="6" fill="${C.hard}" ${S}/>
+      <path d="M128 66 L172 66" stroke="${C.greenD}" stroke-width="2.4"/>
+      ${label(158, 88, '8 mm', 14)}
+      <circle cx="158" cy="114" r="12" fill="#fff" ${S}/><circle cx="158" cy="114" r="5" fill="${C.dark}"/>`;
+  },
+  'auto-kabine'() {
+    return `${tableTop(118)}
+      <g transform="translate(30 55)">${autoSide({ wheels: false, cabinLift: 22 })}</g>
+      <path d="M92 86 L144 86" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M92 86 L144 86" stroke="#e8e2d0" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3"/>
+      <path d="M170 40 L170 76 M163 69 L170 76 L177 69" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${tool('leim', 4, 20, 0.45, -20)}`;
+  },
+  'auto-raeder'() {
+    return `${tableTop(118)}
+      <rect x="40" y="76" width="122" height="8" rx="4" fill="${C.hard}" ${S}/>
+      ${board(65, 50, 70, 45, C.wood, true)}
+      <rect x="47" y="55" width="15" height="50" rx="3" fill="${C.ply}" ${S}/>
+      <rect x="135.5" y="56" width="3" height="48" fill="#bba98a" ${S1}/>
+      <rect x="150" y="55" width="15" height="50" rx="3" fill="${C.ply}" ${S}/>
+      <path d="M190 80 L172 80 M178 74 L172 80 L178 86" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${label(137, 40, 'Pappe', 11)}<path d="M137 44 L137 54" stroke="${C.line}" stroke-width="1.5"/>`;
+  },
+  murmelbahn() {
+    return `${murmelBoard(58, 7, 2.1)}`;
+  },
+  'murmel-zeichnen'() {
+    let t = '';
+    const s = 2.1;
+    for (const [l, r, y1, y2] of [['8', '12', 8, 12], ['24', '20', 24, 20], ['32', '36', 32, 36], ['48', '44', 48, 44], ['56', '56', 56, 56]]) {
+      t += label(46, 7 + y1 * s + 4, l, 10) + label(154, 7 + y2 * s + 4, r, 10);
+    }
+    return `${murmelBoard(58, 7, 2.1, { parts: false, lines: true, marbles: false })}${t}${pencil(146, 112, 210)}`;
+  },
+  'murmel-bohren'() {
+    return `${murmelBoard(58, 7, 2.1, { parts: false, lines: true, holes: true, marbles: false })}${tool('akkubohrer', 138, 60, 0.55, 0)}`;
+  },
+  lippe() {
+    let tape = '';
+    for (const x of [44, 94, 144]) tape += `<rect x="${x}" y="30" width="14" height="70" fill="#f4ecc8" opacity="0.9" ${S1}/>`;
+    return `${board(20, 40, 160, 50)}
+      <rect x="20" y="80" width="160" height="10" rx="5" fill="${C.hard}" ${S}/>
+      ${tape}
+      <rect x="30" y="118" width="40" height="18" fill="${C.wood}" ${S1}/>
+      <circle cx="65" cy="113" r="5" fill="${C.hard}" ${S1}/>
+      <circle cx="45" cy="111" r="6.5" fill="${C.blue}" ${S1}/>
+      <rect x="22" y="100" width="6" height="36" fill="${C.ply}" ${S1}/>
+      ${label(128, 124, 'Rinne für die Murmel', 11)}`;
+  },
+  wand() {
+    return `<rect x="0" y="0" width="200" height="140" fill="#efe6d6"/>
+      ${murmelBoard(66, 10, 1.9, { marbles: false })}
+      <rect x="64" y="2" width="80" height="9" rx="2" fill="${C.yellow}" ${S1}/>
+      <rect x="98" y="3.5" width="12" height="6" rx="3" fill="#cdeccf" stroke="${C.line}" stroke-width="1"/>
+      <circle cx="104" cy="6.5" r="1.8" fill="#fff"/>
+      <circle cx="80" cy="30" r="2.4" fill="${C.metalD}"/><circle cx="128" cy="30" r="2.4" fill="${C.metalD}"/>`;
+  },
+  schatzkiste() {
+    return `${tableTop(118)}
+      <polygon points="44,66 156,66 148,22 52,22" fill="#d9c08f" ${S}/>
+      <path d="M60 30 Q100 26 140 30" fill="none" stroke="#c4a873" stroke-width="1.6"/>
+      <circle cx="74" cy="66" r="9" fill="${C.yellow}" ${S1}/><circle cx="92" cy="62" r="9" fill="${C.yellow}" ${S1}/><circle cx="110" cy="66" r="9" fill="${C.yellow}" ${S1}/>
+      <polygon points="126,56 134,62 126,70 118,62" fill="${C.red}" ${S1}/><polygon points="140,60 146,65 140,70 134,65" fill="${C.blue}" ${S1}/>
+      ${ply(40, 66, 120, 52)}
+      <rect x="92" y="74" width="16" height="12" rx="3" fill="${C.brass}" ${S1}/>
+      <path d="M30 40 L36 34 M30 34 L36 40 M170 34 L176 28 M170 28 L176 34" stroke="${C.yellow}" stroke-width="2.6" stroke-linecap="round"/>`;
+  },
+  diagonale() {
+    return `<rect x="40" y="26" width="120" height="84" fill="${C.ply}" ${S}/>
+      <rect x="46" y="32" width="108" height="72" fill="#fff" ${S1}/>
+      <line x1="46" y1="32" x2="154" y2="104" stroke="${C.greenD}" stroke-width="2.6" stroke-dasharray="6 4"/>
+      <line x1="154" y1="32" x2="46" y2="104" stroke="${C.blue}" stroke-width="2.6" stroke-dasharray="6 4"/>
+      ${label(100, 132, 'gleich lang? Dann ist sie rechtwinklig!', 11)}`;
+  },
+  scharnier() {
+    let holes = '';
+    for (let x = 42; x <= 158; x += 23) holes += `<circle cx="${x}" cy="77" r="2" fill="${C.dark}"/>`;
+    let k = '';
+    for (let x = 52; x < 168; x += 14) k += `<line x1="${x}" y1="84" x2="${x}" y2="90" stroke="${C.line}" stroke-width="1.2"/>`;
+    return `${ply(20, 70, 160, 20)}
+      ${ply(20, 90, 160, 44)}
+      <rect x="33" y="71" width="134" height="13" fill="${C.metal}" ${S1}/>${holes}
+      <rect x="33" y="84" width="134" height="6" rx="3" fill="${C.metalD}" ${S1}/>${k}
+      ${measure(20, 56, 33, 56, '', 0, 0)}${label(26, 48, '2,5 cm', 10)}
+      ${measure(167, 56, 180, 56, '', 0, 0)}${label(174, 48, '2,5 cm', 10)}
+      ${label(100, 116, 'Rückwand', 12)}`;
+  },
+  deckel() {
+    return `${tableTop(118)}
+      ${ply(50, 82, 60, 36)}
+      ${ply(110, 22, 5, 60)}
+      <circle cx="112" cy="82" r="3" fill="${C.metalD}" ${S1}/>
+      <rect x="106" y="58" width="4" height="22" fill="${C.metal}" ${S1}/>
+      ${tool('akkubohrer', 52, 31, 0.55)}
+      <path d="M150 40 Q160 70 130 88" fill="none" stroke="${C.greenD}" stroke-width="2.4" stroke-dasharray="5 4"/>
+      <path d="M136 80 L130 88 L140 90" fill="none" stroke="${C.greenD}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  },
+  kordel() {
+    return `${tableTop(118)}
+      ${ply(50, 82, 60, 36)}
+      <g transform="rotate(100 110 82)">${ply(50, 77.5, 60, 4.5)}</g>
+      <path d="M95 91 Q101 82 114.8 67.6" fill="none" stroke="${C.red}" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="95" cy="91" r="3" fill="${C.red}" ${S1}/><circle cx="114.8" cy="67.6" r="3" fill="${C.red}" ${S1}/>
+      ${label(150, 104, '5 mm', 12)}`;
+  },
+  hocker() {
+    return `${tableTop(126)}
+      <path d="M44 26 L156 26 L156 126 L132 126 A40 40 0 0 0 68 126 L44 126 Z" fill="${C.ply}" ${S}/>
+      <path d="M58 50 Q100 44 142 50 M56 80 Q100 74 144 80" fill="none" stroke="#d8c08a" stroke-width="1.6"/>
+      <rect x="40" y="19" width="120" height="8" rx="3" fill="${C.ply}" ${S}/>
+      <rect x="46" y="124" width="18" height="4" fill="${C.dark}"/><rect x="136" y="124" width="18" height="4" fill="${C.dark}"/>`;
+  },
+  bein() {
+    return `${ply(44, 20, 112, 100)}
+      <circle cx="100" cy="144" r="40" fill="#fff" opacity="0.6" stroke="${C.metalD}" stroke-width="2"/>
+      <path d="M68 120 A40 40 0 0 1 132 120" fill="none" stroke="${C.red}" stroke-width="2.4" stroke-dasharray="6 5"/>
+      <circle cx="68" cy="120" r="3.2" fill="${C.red}"/><circle cx="132" cy="120" r="3.2" fill="${C.red}"/>
+      ${measure(44, 10, 68, 10, '', 0, 0)}${label(30, 14, '6 cm', 11)}
+      ${measure(132, 10, 156, 10, '', 0, 0)}${label(172, 14, '6 cm', 11)}
+      ${pencil(132, 120, 300)}`;
+  },
+  langloch() {
+    return `${ply(20, 14, 160, 112)}
+      ${dashed(20, 70, 180, 70, C.woodDD)}
+      <circle cx="86" cy="70" r="12" fill="${C.dark}"/><circle cx="114" cy="70" r="12" fill="${C.dark}"/>
+      ${dashed(86, 58, 114, 58, C.red)}${dashed(86, 82, 114, 82, C.red)}
+      ${tool('stichsaege', 120, 8, 0.45)}`;
+  },
+  'hocker-brett'() {
+    return `${tableTop(122)}
+      <rect x="30" y="52" width="6" height="70" fill="${C.ply}" ${S}/>
+      <rect x="164" y="52" width="6" height="70" fill="${C.ply}" ${S}/>
+      ${ply(36, 52, 128, 22)}
+      <path d="M32 52 L168 52" stroke="#fff" stroke-width="3"/>
+      ${ply(30, 22, 140, 6)}
+      <path d="M60 4 L60 18 M54 12 L60 18 L66 12 M140 4 L140 18 M134 12 L140 18 L146 12" fill="none" stroke="${C.greenD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
   },
 };
 

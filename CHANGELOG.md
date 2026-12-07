@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.3.0 – 06.12.2026
+- **Vier neue Projekte in der Profi-Werkstatt:**
+  - Holzauto (leicht): kleines Auto aus Kantholz mit Rädern, die sich drehen
+  - Murmelbahn (leicht): Zickzack-Bahn für die Wand
+  - Schatzkiste (mittel): Kiste mit Deckel am Scharnier, dazu der Profi-Trick, wie man prüft, ob etwas rechtwinklig ist
+  - Tritthocker (anspruchsvoll): stabiler Hocker mit Bögen und Griffloch, zum Schluss mit Belastungstest durch den Erwachsenen
+- Die Profi-Projekte sind jetzt nach Schwierigkeit sortiert.
+- **4 neue Abzeichen**, jetzt sind es 25.
+- Viele neue Bilder zu den Bauschritten.
+
 ## 0.2.0 – 06.12.2026
 - **Neu: die Profi-Werkstatt** für geübte Kinder ab etwa 10 Jahren, die schon mit Maschinen arbeiten. Eigene Kachel auf der Startseite.
 - **Drei Profi-Projekte:**
