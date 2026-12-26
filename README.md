@@ -34,3 +34,11 @@ Dann im Browser `http://localhost:8123` öffnen.
 ## Hinweis
 
 Die Bauanleitungen folgen üblicher Praxis für Kinderprojekte. Sie ersetzen nicht das Urteil des Erwachsenen: Maße, Material und Werkzeug vor dem Bauen bitte selbst prüfen.
+
+## Rechte und Lizenz
+
+© 2026 pgfp4bthk8-maker. **Alle Rechte vorbehalten.**
+
+Der Code von Holzwurm liegt öffentlich auf GitHub, damit die App über GitHub Pages kostenlos erreichbar ist. Das ist **keine Open-Source-Lizenz**. Ansehen und die App benutzen ist erlaubt. Kopieren, Verändern, Weitergeben oder Veröffentlichen – ganz oder in Teilen, auch als Grundlage für eine eigene App – nur mit schriftlicher Erlaubnis.
+
+Die Bauanleitungen und Zeichnungen in der App sind selbst geschrieben.
