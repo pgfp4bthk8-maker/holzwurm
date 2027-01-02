@@ -20,7 +20,7 @@ Abgestimmt im Rückfragen-Interview am 05.12.2026.
 
 ## Bewusst später oder gar nicht
 
-- Offline-Modus (Service Worker), lässt sich nachrüsten
+- Offline-Modus (Service Worker): nachgerüstet in Version 0.5.0
 - Eigene Fotos
 - Weitere Projekte, z. B. Fadenbild
 - Konten, mehrere Kinder, Cloud-Speicher

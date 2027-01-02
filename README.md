@@ -9,11 +9,13 @@ Eine Web-App, mit der Kinder (etwa 6 bis 10 Jahre) zusammen mit einem Erwachsene
 - **Sicherheits-Ampel** an jedem Schritt: grün „Das schaffst du allein“, gelb „Mit Hilfe“, rot „Das macht der Erwachsene“.
 - **Start-Check** vor dem Bauen: Erwachsener da, Schutzbrille, Haare zusammen, feste Schuhe …
 - **Vorlesen** mit der eingebauten Stimme des Geräts.
+- **Materialliste zum Abhaken**, **Trocknungs-Uhr** für Leim und Öl, und der Bildschirm bleibt beim Bauen an.
+- **Ohne Internet** benutzbar, sobald die App einmal geladen wurde.
 - **Abzeichen** für fertige Projekte und geübte Werkzeuge.
 - **Hinweise für Erwachsene**, eingeklappt unter jedem Schritt.
-- **Profi-Werkstatt** für geübte Kinder ab etwa 10 Jahren: elf Projekte vom Holzauto bis zur Gartenbank, mit Maschinen-Check und Karten für Kappsäge, Bohrmaschine, Stichsäge, Schwingschleifer, Kantenfräse und Gewindebuchse.
+- **Profi-Werkstatt** für geübte Kinder ab etwa 10 Jahren: 15 Projekte vom Holzauto bis zum zerlegbaren Regal, mit Maschinen-Check und Karten für Kappsäge, Bohrmaschine, Stichsäge, Schwingschleifer, Kantenfräse und Gewindebuchse.
 
-Der Fortschritt wird nur im Browser des Geräts gespeichert. Es gibt kein Konto, und nichts wird verschickt.
+Der Fortschritt wird nur im Browser des Geräts gespeichert. Es gibt kein Konto, und nichts wird verschickt. Unter „Für Erwachsene“ lässt er sich als Datei sichern und auf einem anderen Gerät einspielen.
 
 ## Benutzen
 

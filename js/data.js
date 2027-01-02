@@ -420,6 +420,7 @@ export const PROJECTS = [
       {
         id: 'oelen', title: 'Das Holz schützen', ampel: 'gelb', tools: [], art: 'oelen',
         text: 'Wenn ihr wollt, ölt ihr die Teile ein. Dann hält das Holz länger, wenn es mal nass wird. Reib das Öl mit einem Lappen dünn ein. Was nach einer Viertelstunde nicht eingezogen ist, wischst du ab. Danach Hände waschen.',
+        wait: { min: 15, kind: 'oel' },
         adult: 'Wichtig: Mit Leinöl oder Holzöl getränkte Lappen können sich beim Trocknen von selbst entzünden. Lappen ausgebreitet im Freien trocknen lassen oder in einem verschlossenen Glas mit Wasser entsorgen. Öl nach Herstellerangabe trocknen lassen.',
       },
       {
@@ -661,6 +662,7 @@ export const PROJECTS = [
       {
         id: 'kabine', title: 'Die Kabine aufleimen', ampel: 'gruen', tools: ['zwinge', 'leim'], art: 'auto-kabine',
         text: 'Gib Leim unter die Kabine und setz sie oben auf die Karosserie, etwas hinter die Mitte. Die Schräge zeigt nach vorne. Mach sie mit einer Zwinge fest und wisch herausquellenden Leim weg. Jetzt eine halbe Stunde trocknen lassen.',
+        wait: { min: 30, kind: 'leim' },
       },
       {
         id: 'achsen-saegen', title: 'Die Achsen absägen', ampel: 'gelb', tools: ['zwinge', 'saege'], art: 'saegen',
@@ -718,6 +720,7 @@ export const PROJECTS = [
       {
         id: 'lippen', title: 'Die Ränder aufleimen', ampel: 'gruen', tools: ['leim'], art: 'lippe',
         text: 'Leg eine Bahn flach hin, die breite Seite oben. Zieh eine dünne Linie Leim an der vorderen Kante entlang und leg den Rundstab darauf, genau bündig mit der Kante. Klebe ihn mit ein paar Streifen Malerkrepp fest. So machst du alle vier Bahnen und das Ziel. Jetzt eine Stunde trocknen lassen.',
+        wait: { min: 60, kind: 'leim' },
         adult: 'Zwischen Rundstab und Rückwand bleibt eine Rinne von 3 cm. Das reicht für normale Murmeln.',
       },
       {
@@ -976,6 +979,7 @@ export const PROJECTS = [
       {
         id: 'oelen', title: 'Das Holz schützen', ampel: 'gelb', tools: [], art: 'oelen',
         text: 'Wenn Stift und Farbe ganz trocken sind, ölst du das Brett und die hellen Steine dünn ein. Was nach einer Viertelstunde nicht eingezogen ist, wischst du mit einem Lappen ab. Danach Hände waschen.',
+        wait: { min: 15, kind: 'oel' },
         adult: 'Wichtig: Mit Leinöl oder Holzöl getränkte Lappen können sich beim Trocknen von selbst entzünden. Lappen ausgebreitet im Freien trocknen lassen oder in einem verschlossenen Glas mit Wasser entsorgen.',
       },
       {
@@ -1218,12 +1222,327 @@ export const PROJECTS = [
       {
         id: 'oelen', title: 'Das Holz schützen', ampel: 'gelb', tools: [], art: 'oelen',
         text: 'Lärche und Douglasie halten draußen auch ohne Anstrich. Mit Öl bleibt die Farbe länger schön. Reib das Öl mit einem Lappen dünn ein. Was nach einer Viertelstunde nicht eingezogen ist, wischst du ab. Danach Hände waschen.',
+        wait: { min: 15, kind: 'oel' },
         adult: 'Wichtig: Mit Leinöl oder Holzöl getränkte Lappen können sich beim Trocknen von selbst entzünden. Lappen ausgebreitet im Freien trocknen lassen oder in einem verschlossenen Glas mit Wasser entsorgen.',
       },
       {
         id: 'test', title: 'Der Belastungstest', ampel: 'rot', tools: [], art: 'bank',
         text: 'Bevor ihr euch draufsetzt, testet der Erwachsene die Bank. Er setzt sich vorsichtig drauf, lehnt sich an und rutscht ein bisschen hin und her. Wackelt nichts und knackt nichts? Dann ist es eure Bank! Auf die Lehne setzt oder stellt sich niemand.',
         adult: 'Auf ebenem Boden prüfen. Muttern und Schrauben nach ein paar Wochen nachziehen, Holz trocknet und schwindet. Danach einmal im Jahr kontrollieren.',
+      },
+    ],
+  },
+  // ---- Etappe 4: Zimmer & Schreibtisch ----
+  {
+    id: 'garderobe',
+    pro: true,
+    yours: 'deine Berg-Garderobe',
+    name: 'Berg-Garderobe',
+    level: 1,
+    levelText: 'leicht',
+    time: 'ca. 3 Stunden, dazu Trockenzeit',
+    art: 'garderobe',
+    intro: 'Eine Garderobe für Jacken und Rucksäcke. Oben schaut eine Bergkette heraus, die du selbst entwirfst. Dabei lernst du, mit der Stichsäge eine Zickzack-Linie zu sägen und Holzstäbe fest einzuleimen.',
+    material: [
+      'Leimholz Fichte oder Kiefer, 28 mm dick, 60 × 20 cm (im Baumarkt zuschneiden lassen)',
+      'Rundholz Buche, 20 mm dick, 50 cm lang (4 Haken mit 10 cm)',
+      'Acrylfarbe und Pinsel: Grau, Grün und Weiß für den Schnee',
+      'Holzleim, Schleifpapier 80 und 120',
+      '2 Schrauben und 2 Dübel, die zu eurer Wand passen',
+    ],
+    tools: ['zollstock', 'winkel', 'zwinge', 'stichsaege', 'kappsaege', 'bohrmaschine', 'schwingschleifer', 'schleifpapier', 'leim', 'hammer'],
+    adult: 'Forstnerbohrer 20 mm und ein Holzbohrer passend zu den Wandschrauben (meist 5 oder 6 mm), ein Kegelsenker. Das Brett darf hier nicht dünner sein als 28 mm: Nur so sitzen die Haken tief genug im Holz.',
+    steps: [
+      {
+        id: 'berge', title: 'Die Berge zeichnen', ampel: 'gruen', tools: ['zollstock'], art: 'garderobe-zeichnen',
+        text: 'Leg das Brett quer vor dich hin. Zieh 13 cm über der Unterkante eine dünne Linie. Darüber zeichnest du deine Berge, mit Spitzen bis ganz nach oben. Kein Tal geht tiefer als die Linie, denn darunter brauchen wir Platz für die Haken. Mach lieber wenige große Berge als viele kleine, die lassen sich besser sägen.',
+        adult: 'Spitze Täler erreicht das Sägeblatt von zwei Seiten: erst die eine Schräge sägen, dann die andere.',
+      },
+      {
+        id: 'punkte', title: 'Die Haken anzeichnen', ampel: 'gruen', tools: ['zollstock', 'winkel'], art: 'garderobe-punkte',
+        text: 'Zieh 6 cm über der Unterkante eine Linie. Darauf kommen vier Kreuze: bei 7,5 cm, 22,5 cm, 37,5 cm und 52,5 cm vom linken Rand. Dort sitzen später die Haken. Für die Wandschrauben machst du zwei kleine Kreuze, 10 cm über der Unterkante: bei 15 cm und bei 45 cm.',
+        adult: 'Zwischen den Haken sind es jeweils 15 cm. Das ist eine gute Kontrolle.',
+      },
+      {
+        id: 'saegen', title: 'Die Berge aussägen', ampel: 'gelb', tools: ['zwinge', 'stichsaege'], art: 'stichsaegen',
+        text: 'Schutzbrille und Gehörschutz auf! Spann das Brett so fest, dass die Berge über die Tischkante schauen. Säg vom Rand aus einen Hang hinunter bis ins Tal. Dann Maschine aus, warten, herausziehen. Den nächsten Hang sägst du von der anderen Seite. Deine Finger sind nie unter dem Holz.',
+        adult: 'Nach ein paar Schnitten umspannen, damit das Brett nahe am Schnitt aufliegt. Abfallstücke nicht mit der Hand auffangen.',
+      },
+      {
+        id: 'staebe', title: 'Die Haken absägen', ampel: 'rot', tools: ['kappsaege'], art: 'kappen',
+        text: 'Aus dem Rundholz werden vier Haken, jeder 10 cm lang. Du misst und zeichnest an, der Erwachsene sägt. Du stehst mit Schutzbrille und Gehörschutz seitlich daneben.',
+        adult: 'Rundholz gegen Wegrollen sichern (Spannvorrichtung oder V-Klotz). Kurze Stücke nie von Hand am Blatt halten. Mit Feinsäge und Gehrungslade geht es auch.',
+      },
+      {
+        id: 'loecher', title: 'Die großen Löcher bohren', ampel: 'rot', tools: ['zwinge', 'bohrmaschine'], art: 'forstner-20',
+        text: 'Die vier Löcher für die Haken bohrt der Erwachsene, denn der dicke Bohrer hakt leicht. Du hast die Schutzbrille auf und schaust zu. Danach probierst du einen Haken aus: Er soll stramm sitzen.',
+        adult: 'Forstnerbohrer 20 mm, ganz durch das Brett, Restholz unterlegen, am besten im Bohrständer. Wer mag, legt einen dünnen Keil unter das Brett: Dann zeigen die Haken später etwas nach oben, und Jacken rutschen nicht ab.',
+      },
+      {
+        id: 'wandloecher', title: 'Die Löcher für die Wandschrauben', ampel: 'gelb', tools: ['zwinge', 'bohrmaschine'], art: 'garderobe-wandloch',
+        text: 'Schutzbrille auf! Spann das Brett mit einem Restholz darunter fest. Bohr an den zwei kleinen Kreuzen ganz durch. Halt die Maschine mit beiden Händen und gerade wie einen Turm.',
+        adult: 'Lochgröße nach den Wandschrauben wählen und vorne ansenken, damit der Schraubenkopf verschwindet.',
+      },
+      {
+        id: 'schleifen', title: 'Alles glatt schleifen', ampel: 'gelb', tools: ['zwinge', 'schwingschleifer', 'schleifpapier'], art: 'schwingschleifen',
+        text: 'Staubmaske auf! Die großen Flächen schleifst du mit dem Schwingschleifer. Die Berghänge und die vorderen Enden der Haken machst du mit Schleifpapier in der Hand schön rund. Daran soll sich niemand wehtun.',
+      },
+      {
+        id: 'malen', title: 'Schnee auf die Gipfel!', ampel: 'gruen', tools: [], art: 'garderobe-malen',
+        text: 'Jetzt malst du deine Berge an: unten grüne Wiesen, darüber grauer Fels und oben weißer Schnee. In die großen Löcher darf keine Farbe, sonst hält dort der Leim nicht. Lass alles gut trocknen.',
+        adult: 'Acrylfarbe ist nach dem Trocknen wasserfest. Pinsel gleich mit Wasser auswaschen.',
+      },
+      {
+        id: 'leimen', title: 'Die Haken einleimen', ampel: 'gelb', tools: ['leim', 'hammer'], art: 'garderobe-leimen',
+        text: 'Streich Leim in ein Loch und um das Ende von einem Haken. Steck ihn hinein und klopf ihn sanft mit dem Hammer fest, bis er hinten bündig ist. Leg dabei ein Stück Restholz dazwischen, dann gibt es keine Dellen. Wisch herausquellenden Leim weg. So machst du alle vier. Jetzt eine halbe Stunde trocknen lassen.',
+        wait: { min: 30, kind: 'leim' },
+        adult: 'Prüfen, ob die Haken gerade stehen. Vor dem Belasten einen ganzen Tag trocknen lassen. Sitzt ein Haken locker, lieber einen neuen nehmen.',
+      },
+      {
+        id: 'wand', title: 'An die Wand damit', ampel: 'rot', tools: [], art: 'garderobe-wand',
+        text: 'Am nächsten Tag ist der Leim fest. Überlegt zusammen, wo die Garderobe hängen soll, so dass du gut drankommst. Der Erwachsene bohrt die Löcher in die Wand und schraubt sie an. Du hältst die Wasserwaage und sagst, wann es gerade ist. Dann kommt deine Jacke dran! Die Haken sind für Jacken da, nicht zum Dranhängen.',
+        adult: 'Vor dem Bohren mit einem Leitungssucher prüfen, ob in der Wand Strom- oder Wasserleitungen liegen. Dübel passend zur Wand wählen. Die Haken nicht auf Augenhöhe kleiner Geschwister anbringen. Zum Schluss jeden Haken einmal kräftig belasten.',
+      },
+    ],
+  },
+  {
+    id: 'pult',
+    pro: true,
+    yours: 'deinen Notenständer',
+    name: 'Noten- und Tabletständer',
+    level: 2,
+    levelText: 'mittel',
+    time: 'ca. 3 Stunden, dazu Trockenzeit',
+    art: 'pult',
+    intro: 'Ein Ständer für den Tisch: für Noten, ein Tablet, ein Kochbuch oder diese App beim Bauen. Dabei lernst du, schräge Stützen zu sägen, die genau gleich sind. In der Mitte bleibt eine Lücke für das Ladekabel.',
+    material: [
+      'Multiplex 15 mm, am besten im Baumarkt zuschneiden lassen:',
+      '• 1 große Platte 35 × 25 cm',
+      '• 1 Ablage 35 × 6 cm',
+      '• 2 Stützen 16 × 18 cm',
+      'Leiste 10 × 30 mm, 40 cm lang (für den Rand vorne)',
+      '10 Holzschrauben 4 × 40 mm mit Senkkopf',
+      'Holzleim, Schleifpapier 80 und 120',
+      '4 kleine Antirutsch-Pads',
+      'Eine Tasse zum Anzeichnen der runden Ecken',
+    ],
+    tools: ['zollstock', 'winkel', 'zwinge', 'stichsaege', 'saege', 'schwingschleifer', 'schleifpapier', 'akkubohrer', 'leim'],
+    adult: 'Holzbohrer 2,5 mm und 4 mm, Kegelsenker. Die Platte lehnt sich etwa 20 Grad nach hinten. Der Ständer ist für Hefte, normale Bücher und Tablets gedacht, nicht für sehr schwere Notenbände.',
+    steps: [
+      {
+        id: 'teile', title: 'Die Teile ordnen', ampel: 'gruen', tools: ['zollstock'], art: 'teile',
+        text: 'Leg alle Platten vor dich und miss nach: die große Platte, die schmale Ablage und die zwei Stützen. Schreib mit Bleistift auf die Rückseite, was es wird. Bei der großen Platte schreibst du „hinten“ und „unten“ dazu, unten ist eine lange Seite.',
+      },
+      {
+        id: 'stuetzen-zeichnen', title: 'Die Stützen anzeichnen', ampel: 'gruen', tools: ['zollstock', 'winkel'], art: 'pult-stuetze',
+        text: 'Stell eine Stütze hochkant vor dich, 16 cm breit und 18 cm hoch. Mach oben an der Kante einen Punkt, 6,5 cm von links. Von dort ziehst du zwei Linien: eine zur Ecke unten links und eine zur Ecke unten rechts. Das sieht aus wie ein schiefes Zelt. Schreib an die linke, steile Seite „vorne“.',
+        adult: 'Nur eine Stütze anzeichnen. Nach dem Sägen dient sie als Schablone für die zweite.',
+      },
+      {
+        id: 'ecken', title: 'Runde Ecken anzeichnen', ampel: 'gruen', tools: [], art: 'pult-platte',
+        text: 'Leg die Tasse in eine obere Ecke der großen Platte, so dass sie beide Kanten berührt. Fahr außen herum. Dann die andere obere Ecke. Unten bleiben die Ecken eckig.',
+      },
+      {
+        id: 'saegen', title: 'Stützen und Ecken sägen', ampel: 'gelb', tools: ['zwinge', 'stichsaege'], art: 'stichsaegen',
+        text: 'Schutzbrille und Gehörschutz auf! Spann die erste Stütze fest und säg beide schrägen Linien. Leg sie auf die zweite Stütze, zeichne sie ab und säg die auch. Dann kommen die zwei runden Ecken der großen Platte dran. Deine Finger sind nie unter dem Holz.',
+        adult: 'Für die geraden Schnitte ein Brett als Anschlag aufspannen, an dem die Fußplatte entlangläuft.',
+      },
+      {
+        id: 'leiste', title: 'Zwei Leisten für den Rand', ampel: 'gelb', tools: ['zwinge', 'saege'], art: 'saegen',
+        text: 'Schutzbrille auf! Säg mit der Feinsäge zwei Stücke von der Leiste ab, jedes 16 cm lang. Sie werden der Rand vorne, damit nichts herunterrutscht.',
+      },
+      {
+        id: 'schleifen', title: 'Alle Teile schleifen', ampel: 'gelb', tools: ['zwinge', 'schwingschleifer', 'schleifpapier'], art: 'schwingschleifen',
+        text: 'Staubmaske auf! Schleif die großen Flächen mit dem Schwingschleifer. Die zwei Stützen legst du aufeinander und schleifst die Kanten von Hand, bis sie genau gleich sind. Nur dann wackelt nachher nichts.',
+      },
+      {
+        id: 'rand', title: 'Den Rand anleimen', ampel: 'gelb', tools: ['zwinge', 'leim'], art: 'pult-rand',
+        text: 'Leim die zwei Leisten hochkant an die vordere lange Kante der Ablage: eine ganz links, eine ganz rechts, unten bündig. In der Mitte bleiben 3 cm frei, da passt das Ladekabel durch. Spann sie mit Zwingen fest und wisch den Leim ab. Jetzt eine halbe Stunde trocknen lassen.',
+        wait: { min: 30, kind: 'leim' },
+        adult: 'Die Leiste ist 3 cm hoch und steht dann 1,5 cm über die Ablage. Restholz unter die Zwingen legen.',
+      },
+      {
+        id: 'loecher', title: 'Die Schraublöcher bohren', ampel: 'gelb', tools: ['zollstock', 'winkel', 'zwinge', 'akkubohrer'], art: 'pult-loecher',
+        text: 'Zeichne auf der Platte an, immer von unten gemessen. Für die Ablage: vier Kreuze auf einer Linie bei 3,75 cm, und zwar 3,5 cm, 13,5 cm, 21,5 cm und 31,5 cm von links. Für die Stützen: je drei Kreuze übereinander bei 7 cm, 11 cm und 15 cm Höhe, links bei 8,75 cm und rechts bei 26,25 cm. Schutzbrille auf, Restholz darunter, festspannen und alle 10 Löcher durchbohren.',
+        adult: 'Mit 4 mm durchbohren. Die vier Löcher für die Ablage auf der Rückseite ansenken, die sechs für die Stützen auf der Vorderseite.',
+      },
+      {
+        id: 'stuetzen', title: 'Die Stützen anschrauben', ampel: 'gelb', tools: ['zwinge', 'leim', 'akkubohrer'], art: 'pult-stuetzen',
+        text: 'Die Stützen kommen hinten an die Platte, mit der Seite „vorne“. Ihre Spitze unten ist genau bündig mit der Unterkante der Platte. Leim dazwischen, der Erwachsene hält fest. Schutzbrille auf! Bohr von vorne durch die Löcher ein Stück in die Stützen vor, dann schraubst du langsam fest. Stell den Ständer hin: Steht er gerade?',
+        adult: 'In die Kante der Stützen mit 2,5 mm vorbohren, sonst spaltet das Multiplex. Darauf achten, dass die Schrauben mittig in die 15 mm gehen.',
+      },
+      {
+        id: 'ablage', title: 'Die Ablage anschrauben', ampel: 'gelb', tools: ['zollstock', 'leim', 'akkubohrer'], art: 'pult-ablage',
+        text: 'Zieh vorne auf der Platte eine dünne Linie, 3 cm über der Unterkante. Auf der Linie sitzt die Ablage, der Rand zeigt nach oben. Leim an die hintere Kante, der Erwachsene hält fest. Schutzbrille auf! Bohr von hinten durch die vier Löcher vor und schraub die Ablage fest.',
+        adult: 'Auch hier mit 2,5 mm in die Kante vorbohren.',
+      },
+      {
+        id: 'fertig', title: 'Vorhang auf!', ampel: 'gruen', tools: [], art: 'pult',
+        text: 'Kleb die Antirutsch-Pads unter die Stützen, vorne und hinten. Wenn du magst, bemalst du den Ständer. Dann stellst du deine Noten, ein Buch oder das Tablet darauf. Das Ladekabel passt durch die Lücke. Viel Spaß beim Üben!',
+        adult: 'Zuerst mit einem Buch ausprobieren, ob alles sicher steht, dann erst das Tablet daraufstellen.',
+      },
+    ],
+  },
+  {
+    id: 'ordner',
+    pro: true,
+    yours: 'deinen Schreibtisch-Ordner',
+    name: 'Schreibtisch-Ordner',
+    level: 2,
+    levelText: 'mittel',
+    time: 'ca. 4 Stunden, gut auf zwei Tage verteilt',
+    art: 'ordner',
+    intro: 'Drei Fächer für Hefte und Bücher und daneben ein Block für acht Stifte. Dabei lernst du, vier Wände genau gleich zu sägen und tief zu bohren, ohne dass der Bohrer unten herauskommt.',
+    material: [
+      'Multiplex 15 mm, am besten im Baumarkt zuschneiden lassen:',
+      '• 4 Wände 23,5 × 20 cm',
+      '• 1 Rückwand 30 × 20 cm',
+      '• 1 Boden 34,5 × 25 cm',
+      'Kantholz 45 × 45 mm, 30 cm lang (für den Stifteblock)',
+      '20 Holzschrauben 4 × 40 mm mit Senkkopf',
+      'Holzleim, Schleifpapier 80 und 120',
+      'Nach Wunsch: Acrylfarbe, kleine Filzgleiter für unten',
+    ],
+    tools: ['zollstock', 'winkel', 'zwinge', 'stichsaege', 'kappsaege', 'bohrmaschine', 'schwingschleifer', 'schleifpapier', 'leim', 'akkubohrer'],
+    adult: 'Holzbohrer 2,5 mm, 4 mm und 12 mm, Kegelsenker. Die Fächer sind je 8 cm breit und 23,5 cm tief, A4-Hefte stehen hochkant darin.',
+    steps: [
+      {
+        id: 'teile', title: 'Die Teile ordnen', ampel: 'gruen', tools: ['zollstock'], art: 'teile',
+        text: 'Leg alle Platten vor dich und miss nach: vier gleiche Wände, die Rückwand und der Boden. Schreib mit Bleistift darauf, was es wird.',
+      },
+      {
+        id: 'waende-zeichnen', title: 'Die Schräge anzeichnen', ampel: 'gruen', tools: ['zollstock', 'winkel'], art: 'ordner-wand',
+        text: 'Leg eine Wand vor dich, die lange Seite unten. Rechts ist vorne. Miss an der rechten Kante 10 cm von unten und mach einen Punkt. An der Oberkante machst du einen Punkt 5 cm von links. Verbinde die zwei Punkte. Die Ecke rechts oben fällt später weg, so kommst du gut an deine Hefte.',
+      },
+      {
+        id: 'waende-saegen', title: 'Die vier Wände sägen', ampel: 'gelb', tools: ['zwinge', 'stichsaege'], art: 'stichsaegen',
+        text: 'Schutzbrille und Gehörschutz auf! Spann die Wand fest und säg mit der Stichsäge an der schrägen Linie entlang. Diese Wand ist jetzt deine Schablone: Leg sie auf die anderen drei, zeichne ab und säg sie auch. Deine Finger sind nie unter dem Holz.',
+        adult: 'Ein aufgespanntes Brett als Anschlag macht die Schnitte gerade. Zum Schluss alle vier zusammenspannen und die Schräge gemeinsam schleifen.',
+      },
+      {
+        id: 'block-saegen', title: 'Den Stifteblock absägen', ampel: 'rot', tools: ['kappsaege'], art: 'kappen',
+        text: 'Der Stifteblock ist 25 cm lang, genau so lang, wie der Boden tief ist. Du misst und zeichnest an, der Erwachsene sägt. Du stehst mit Schutzbrille und Gehörschutz seitlich daneben.',
+      },
+      {
+        id: 'block-bohren', title: 'Acht Löcher für die Stifte', ampel: 'gelb', tools: ['zollstock', 'winkel', 'zwinge', 'bohrmaschine'], art: 'ordner-block',
+        text: 'Zieh auf dem Block eine Linie genau durch die Mitte. Darauf kommen acht Kreuze: das erste bei 2 cm, dann alle 3 cm eins. Spann den Block fest. Schutzbrille auf! Kleb ein Klebeband an den Bohrer, 3 cm über der Spitze. Wenn das Band das Holz berührt, hörst du auf. Zieh den Bohrer zwischendurch heraus, damit die Späne rauskommen.',
+        adult: 'Holzbohrer 12 mm, kleine Drehzahl, Block rundum sicher spannen. Der Bohrer zieht stärker als ein dünner: Der Erwachsene hält mit. Kreuze bei 2, 5, 8, 11, 14, 17, 20 und 23 cm.',
+      },
+      {
+        id: 'schleifen', title: 'Alle Teile schleifen', ampel: 'gelb', tools: ['zwinge', 'schwingschleifer', 'schleifpapier'], art: 'schwingschleifen',
+        text: 'Staubmaske auf! Schleif alle Flächen mit dem Schwingschleifer glatt, solange noch nichts zusammengebaut ist. Die Kanten und die Ränder der Stiftlöcher machst du von Hand ein bisschen rund.',
+      },
+      {
+        id: 'linien', title: 'Linien für die Wände', ampel: 'gruen', tools: ['zollstock', 'winkel'], art: 'ordner-linien',
+        text: 'Auf der Rückwand zeigen Linien, wo die Mitte jeder Wand sitzt. Miss von links: 0,75 cm, 10,25 cm, 19,75 cm und 29,25 cm. Zieh dort mit dem Winkel Striche von unten nach oben. Auf jeden Strich kommen zwei Kreuze: 4 cm von unten und 4 cm von oben. Dieselben vier Linien ziehst du auch auf dem Boden, von vorne nach hinten.',
+        adult: 'Zwischen den Wänden bleiben dann genau 8 cm. Auf dem Boden bleibt rechts ein Streifen von 4,5 cm für den Stifteblock.',
+      },
+      {
+        id: 'rueckwand', title: 'Die Rückwand anschrauben', ampel: 'gelb', tools: ['zwinge', 'leim', 'akkubohrer'], art: 'ordner-rueckwand',
+        text: 'Stell die vier Wände so auf den Tisch, dass die hintere, hohe Kante nach oben zeigt. Leim drauf und die Rückwand darüberlegen. Der Erwachsene hält alles gerade. Schutzbrille auf! Bohr an jedem Kreuz vor und schraub fest. Zwischen den Wänden sollen überall 8 cm Platz sein.',
+        adult: 'Rückwand mit 4 mm durchbohren und ansenken, in die Kanten der Wände mit 2,5 mm vorbohren. Zwei Reststücke mit genau 8 cm helfen als Abstandhalter. Die Wände stehen dabei auf der kurzen Vorderkante: gut festhalten.',
+      },
+      {
+        id: 'boden', title: 'Boden und Stifteblock', ampel: 'gelb', tools: ['zwinge', 'leim', 'akkubohrer'], art: 'ordner-boden',
+        text: 'Leg alles auf die Rückwand, so dass die Unterkanten zu dir zeigen. Leim drauf und halt den Boden davor, links und hinten bündig. Rechts bleibt ein Streifen frei. Schutzbrille auf! Bohr vor und schraub zwei Schrauben in jede Wand und zwei in die Rückwand. Dann kommt der Stifteblock auf den freien Streifen: Leim darunter und mit zwei Schrauben von unten fest.',
+        adult: 'Wie bei der Rückwand vorbohren und ansenken. Die Schrauben in die Wände etwa 4 cm und 18 cm von vorne setzen, die in die Rückwand 0,75 cm von der Hinterkante, mittig in den Fächern links und rechts. Im Stifteblock die Schrauben zwischen die Löcher setzen, zum Beispiel bei 6,5 und 18,5 cm von vorne.',
+      },
+      {
+        id: 'einraeumen', title: 'Ordnung auf dem Schreibtisch', ampel: 'gruen', tools: [], art: 'ordner',
+        text: 'Wenn du magst, bemalst du die Fächer bunt, zum Beispiel jedes Schulfach in seiner Farbe. Kleb die Filzgleiter unter den Boden. Dann kommen Hefte, Bücher und Stifte hinein. Jetzt findest du alles wieder!',
+      },
+    ],
+  },
+  {
+    id: 'regal',
+    pro: true,
+    yours: 'dein Regal',
+    name: 'Zerlegbares Regal',
+    level: 3,
+    levelText: 'anspruchsvoll',
+    time: 'ca. 7 Stunden, gut auf drei Tage verteilt',
+    art: 'regal',
+    intro: 'Ein kleines Regal für dein Zimmer, 50 cm breit und 80 cm hoch. Wie im Möbelhaus wird es mit Schrauben und Gewindebuchsen zusammengehalten. So kannst du es jederzeit wieder auseinanderbauen, zum Beispiel beim Umzug.',
+    material: [
+      'Multiplex 15 mm, am besten im Baumarkt zuschneiden lassen:',
+      '• 2 Seiten 80 × 25 cm',
+      '• 3 Böden 47 × 25 cm',
+      '• 1 Rückenbrett 47 × 20 cm',
+      'Kantleiste 30 × 30 mm, 2 m lang, daraus:',
+      '• 6 Leisten 22 cm',
+      '• 2 Leisten 16 cm',
+      '16 Gewindebuchsen M6 (zum Eindrehen mit Inbusschlüssel, 12 bis 15 mm lang)',
+      '16 Maschinenschrauben M6 × 30 mm mit flachem Kopf und 16 Unterlegscheiben',
+      '22 Holzschrauben 4 × 40 mm mit Senkkopf',
+      'Holzleim, Schleifpapier 80 und 120',
+      '2 Möbelwinkel mit Schrauben und Dübeln für die Wand',
+    ],
+    tools: ['zollstock', 'winkel', 'zwinge', 'kappsaege', 'bohrmaschine', 'kantenfraese', 'schwingschleifer', 'schleifpapier', 'leim', 'akkubohrer', 'gewindebuchse'],
+    adult: 'Holzbohrer 2,5 mm, 4 mm, 7 mm und für die Gewindebuchsen nach Hersteller (M6 meist 8 mm), Kegelsenker. Das Regal muss an der Wand befestigt werden, damit es nicht kippt. Es trägt Bücher und Spielzeug, ist aber keine Leiter.',
+    steps: [
+      {
+        id: 'teile', title: 'Die Teile ordnen', ampel: 'gruen', tools: ['zollstock'], art: 'teile',
+        text: 'Leg alle Platten vor dich und miss nach: zwei lange Seiten, drei Böden und das Rückenbrett. Schreib auf die Seiten „links“ und „rechts“, auf die Böden 1, 2 und 3. Zeichne bei allen Teilen ein V an die Kante, die vorne sein soll.',
+      },
+      {
+        id: 'leisten-saegen', title: 'Die Leisten absägen', ampel: 'rot', tools: ['kappsaege'], art: 'kappen',
+        text: 'Aus der Kantleiste werden sechs Stücke mit 22 cm und zwei mit 16 cm. Du misst und zeichnest an, der Erwachsene sägt. Du stehst mit Schutzbrille und Gehörschutz seitlich daneben und zählst mit.',
+        adult: 'Längenanschlag verwenden, damit gleiche Leisten wirklich gleich lang sind.',
+      },
+      {
+        id: 'seiten-zeichnen', title: 'Die Löcher anzeichnen', ampel: 'gruen', tools: ['zollstock', 'winkel'], art: 'regal-seite',
+        text: 'Nimm eine Seite. Zieh mit dem Winkel drei Linien quer hinüber: 6,5 cm, 38,5 cm und 70,5 cm von unten. Auf jede Linie kommen zwei Kreuze, 5 cm und 19 cm von vorne. Für das Rückenbrett kommen noch zwei Kreuze dazu, 22 cm von vorne: eins 55 cm und eins 65 cm von unten. Zähl nach: Es sind acht Kreuze.',
+        adult: 'Nur eine Seite anzeichnen. Gebohrt werden beide zusammen, dann passen die Löcher genau.',
+      },
+      {
+        id: 'seiten-bohren', title: 'Beide Seiten zusammen bohren', ampel: 'gelb', tools: ['zwinge', 'bohrmaschine'], art: 'regal-bohren',
+        text: 'Leg die angezeichnete Seite genau auf die andere, beide V nach vorne. Restholz darunter und mit zwei Zwingen festspannen. Schutzbrille auf! Bohr an jedem Kreuz gerade durch beide Seiten. Acht Mal bohren, und schon hast du 16 Löcher.',
+        adult: 'Holzbohrer 7 mm: Das gibt der M6-Schraube etwas Spiel, dann passt alles leichter zusammen.',
+      },
+      {
+        id: 'fraesen', title: 'Die Kanten abrunden', ampel: 'rot', tools: ['kantenfraese'], art: 'fraesen',
+        text: 'Zeig dem Erwachsenen die Kanten, die man später anfasst: vorne an den Seiten und an den Böden, und oben an den Seiten. Er fräst sie mit der Kantenfräse. Du stehst mit Schutzbrille und Gehörschutz seitlich daneben.',
+        adult: 'Abrundfräser mit Anlaufring, Radius 3 mm. Nicht runden: die kurzen Enden der Böden, sie liegen an den Seiten an.',
+      },
+      {
+        id: 'schleifen', title: 'Alle Teile schleifen', ampel: 'gelb', tools: ['zwinge', 'schwingschleifer', 'schleifpapier'], art: 'schwingschleifen',
+        text: 'Staubmaske auf! Schleif alle Flächen mit dem Schwingschleifer glatt. Die runden Kanten machst du mit feinem Schleifpapier in der Hand fertig. Pass auf, dass du deine Zahlen und V nicht wegschleifst, oder schreib sie neu.',
+      },
+      {
+        id: 'leisten', title: 'Die Leisten an die Böden', ampel: 'gelb', tools: ['zollstock', 'zwinge', 'leim', 'akkubohrer'], art: 'regal-leisten',
+        text: 'Leg einen Boden mit der Unterseite nach oben hin. An jedes kurze Ende kommt eine Leiste mit 22 cm, außen genau bündig. Vorne bleibt 1 cm frei. Leim darunter und festspannen. Schutzbrille auf! Bohr drei Löcher durch die Leiste vor: bei 2 cm, 11 cm und 20 cm. Dann schraubst du sie an. So machst du alle drei Böden.',
+        wait: { min: 30, kind: 'leim' },
+        adult: 'Leiste mit 4 mm durchbohren und nur leicht ansenken, sonst kommt die Schraube oben heraus: 30 mm Leiste und 15 mm Boden, die Schraube ist 40 mm lang. Danach eine halbe Stunde trocknen lassen.',
+      },
+      {
+        id: 'ruecken', title: 'Die Leisten ans Rückenbrett', ampel: 'gelb', tools: ['zollstock', 'zwinge', 'leim', 'akkubohrer'], art: 'regal-ruecken',
+        text: 'Das Rückenbrett macht das Regal steif, ohne es würde alles schief werden. An jedes kurze Ende kommt eine Leiste mit 16 cm, außen und unten bündig. Oben bleiben 4 cm frei. Leim darunter und festspannen. Schutzbrille auf! Bohr zwei Löcher vor, bei 5,5 cm und 10,5 cm von unten, und schraub die Leiste an.',
+        wait: { min: 30, kind: 'leim' },
+        adult: 'In den freien 4 cm sitzen später die Leisten vom obersten Boden. Danach eine halbe Stunde trocknen lassen.',
+      },
+      {
+        id: 'markieren', title: 'Die Buchsen-Löcher markieren', ampel: 'gelb', tools: ['zwinge', 'winkel'], art: 'regal-markieren',
+        text: 'Jetzt kommt ein Profi-Trick: Ihr messt nicht, ihr stecht durch. Der Erwachsene hält Boden 1 an die linke Seite: Die Leiste ist unten, die Löcher liegen mitten auf der Leiste, vorne ist alles bündig. Steck den 7-mm-Bohrer ohne Maschine, nur mit der Hand, durch jedes Loch und dreh ihn ein paar Mal. Seine Spitze macht genau in der Mitte einen Punkt in die Leiste. Schreib dazu: „1 links“. So geht ihr durch alle Böden und das Rückenbrett, links und rechts.',
+        adult: 'Den Boden mit Winkel und Zwinge ausrichten, damit nichts verrutscht. Die Punkte müssen mittig auf der 30-mm-Leiste liegen. Das Rückenbrett sitzt direkt unter dem obersten Boden, hinten bündig.',
+      },
+      {
+        id: 'buchsen', title: 'Die Gewindebuchsen eindrehen', ampel: 'gelb', tools: ['zwinge', 'bohrmaschine', 'gewindebuchse'], art: 'buchse',
+        text: 'Schutzbrille auf! Bohr an jedem Punkt ein Loch in die Leiste, 2 cm tief. Das Klebeband am Bohrer zeigt dir, wann Schluss ist. Dann drehst du mit dem Inbusschlüssel in jedes Loch eine Gewindebuchse, ganz gerade, bis sie bündig ist. Es sind 16 Stück, macht ruhig Pausen.',
+        adult: 'Bohrdurchmesser nach Hersteller, vorher an einem Reststück der Leiste probieren. Die Buchsen dürfen nicht überstehen, sonst liegen die Seiten nicht an.',
+      },
+      {
+        id: 'aufbauen', title: 'Das Regal zusammenschrauben', ampel: 'gelb', tools: ['gewindebuchse'], art: 'regal-bau',
+        text: 'Das Regal wird im Liegen gebaut, auf dem Rücken. Stellt die Böden nach deinen Zahlen auf ihre hintere Kante und legt das Rückenbrett dazu. Der Erwachsene hält die linke Seite daran, du steckst von außen die Schrauben mit Unterlegscheibe hinein und drehst sie erst nur ein paar Umdrehungen. Dann kommt die rechte Seite. Wenn alle 16 Schrauben sitzen, zieht ihr sie nacheinander fest und stellt das Regal zu zweit auf.',
+        adult: 'Eine Decke unterlegen und die Böden mit Zwingen oder einer dritten Person gegen Umfallen sichern. Schrauben von Hand anziehen, nicht mit dem Akkuschrauber.',
+      },
+      {
+        id: 'wand', title: 'An der Wand sichern', ampel: 'rot', tools: [], art: 'regal-wand',
+        text: 'Ein Regal darf nie umkippen, auch nicht, wenn jemand daran zieht. Deshalb schraubt der Erwachsene es oben mit zwei Winkeln an der Wand fest. Du hältst die Wasserwaage und zeigst, wo das Regal stehen soll.',
+        adult: 'Diesen Schritt bitte nicht auslassen. Vorher mit einem Leitungssucher prüfen, ob Strom- oder Wasserleitungen in der Wand liegen, und Dübel passend zur Wand wählen. Im Regal kurze Schrauben nehmen, höchstens 12 mm tief, das Holz ist 15 mm dick.',
+      },
+      {
+        id: 'einraeumen', title: 'Einräumen!', ampel: 'gruen', tools: [], art: 'regal',
+        text: 'Geschafft! Schwere Sachen wie dicke Bücher kommen nach unten, leichte nach oben. Klettern darfst du an deinem Regal nicht. Heb den Inbusschlüssel gut auf: Den brauchst du, wenn ihr das Regal einmal auseinanderbaut.',
       },
     ],
   },
@@ -1266,6 +1585,10 @@ export const BADGES = [
   { id: 'p-pflanz', name: 'Grüner Daumen', how: 'Bau den Pflanzkasten fertig.', art: 'pflanzkasten' },
   { id: 'p-vogel', name: 'Vogel-Wirt', how: 'Bau das Vogelfutterhaus fertig.', art: 'futterhaus' },
   { id: 'p-bank', name: 'Garten-Schreiner', how: 'Bau die Gartenbank fertig.', art: 'bank' },
+  { id: 'p-garderobe', name: 'Gipfel-Stürmer', how: 'Bau die Berg-Garderobe fertig.', art: 'garderobe' },
+  { id: 'p-pult', name: 'Konzert-Meister', how: 'Bau den Noten- und Tabletständer fertig.', art: 'pult' },
+  { id: 'p-ordner', name: 'Ordnungs-Held', how: 'Bau den Schreibtisch-Ordner fertig.', art: 'ordner' },
+  { id: 'p-regal', name: 'Regal-Architekt', how: 'Bau das zerlegbare Regal fertig.', art: 'regal' },
   ...TOOLS.filter(t => TOOL_BADGE_NAMES[t.id]).map(t => ({
     id: 't-' + t.id,
     name: TOOL_BADGE_NAMES[t.id],
