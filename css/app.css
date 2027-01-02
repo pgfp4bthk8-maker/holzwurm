@@ -22,6 +22,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; }
 
@@ -310,10 +311,29 @@ a.card:active { transform: translateY(2px); box-shadow: none; }
   font-weight: 800;
 }
 
-.material { margin: 0; padding-left: 1.2em; }
-.material li { margin: 4px 0; }
-.material li.sub { list-style: none; margin-left: 0.6em; }
-.material li.sub::before { content: "– "; color: var(--muted); }
+.material { list-style: none; margin: 0; padding: 0; }
+.material li { border-top: 2px dashed #e4d4ba; }
+.material li:first-child { border-top: 0; }
+.material li.sub { margin-left: 48px; }
+.matitem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 6px 4px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.matitem.on { color: var(--muted); }
+.matreset { margin: 6px 0 0; }
+.quick { margin: 14px 0 0; }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 4px; }
 .chip {
@@ -358,7 +378,7 @@ a.card:active { transform: translateY(2px); box-shadow: none; }
 .adot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
 
 /* Start-Check */
-.check { border-color: var(--green); background: #f6fbf2; }
+.check { border-color: var(--green); background: #f6fbf2; scroll-margin-top: calc(90px + env(safe-area-inset-top)); }
 .checkhead { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
 .checkhead h2 { margin-bottom: 2px; }
 .checkhead p { margin: 0; }
@@ -383,7 +403,7 @@ a.card:active { transform: translateY(2px); box-shadow: none; }
   border-radius: 16px;
   cursor: pointer;
 }
-.checkitem .tick {
+.checkitem .tick, .matitem .tick {
   width: 36px;
   height: 36px;
   flex: none;
@@ -396,7 +416,8 @@ a.card:active { transform: translateY(2px); box-shadow: none; }
   font-size: 22px;
 }
 .checkitem.on { background: var(--greenL); border-color: var(--green); }
-.checkitem.on .tick { background: var(--green); border-color: var(--greenD); color: #fff; }
+.matitem .tick { width: 32px; height: 32px; font-size: 19px; }
+.checkitem.on .tick, .matitem.on .tick { background: var(--green); border-color: var(--greenD); color: #fff; }
 .checkitem .ci { font-size: 26px; }
 
 .steplist { margin: 0; padding: 0; list-style: none; counter-reset: s; }
@@ -434,6 +455,36 @@ a.card:active { transform: translateY(2px); box-shadow: none; }
 }
 .stepart { background: #fff; position: sticky; top: 90px; }
 .stepnum { margin: 0; font-weight: 800; color: var(--muted); font-size: 18px; }
+
+/* Trocknungs-Uhr */
+.timer { margin: 10px 0 4px; }
+.timer:has(.clock) { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: var(--yellowL); border: 3px solid var(--yellow); border-radius: 18px; }
+.timer .small { margin: 8px 0 0; }
+.clock { margin: 0; font-size: 44px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--line); }
+.timer .linkbtn { padding-left: 0; }
+.timerpill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: calc(100vw - 32px);
+  padding: 12px 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--line);
+  text-decoration: none;
+  background: var(--yellowL);
+  border: 3px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+/* Platz, damit die Leiste unten keinen Knopf verdeckt */
+body:has(.timerpill:not([hidden])) main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.hugo-pop { width: 150px; margin: 0 auto 8px; }
 
 details.adult {
   margin: 14px 0 4px;

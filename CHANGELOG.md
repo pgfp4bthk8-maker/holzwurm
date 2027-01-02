@@ -1,5 +1,21 @@
 # Änderungen
 
+## 0.5.0 – 02.01.2027
+- **Holzwurm läuft jetzt ohne Internet**, zum Beispiel in der Garage oder im Keller. Dafür die App einmal mit Internet öffnen. Neue Versionen kommen still im Hintergrund.
+- **Vier neue Projekte in der Profi-Werkstatt:**
+  - Berg-Garderobe (leicht): Bergkette zum Selbstentwerfen mit vier eingeleimten Haken
+  - Noten- und Tabletständer (mittel): mit schrägen Stützen und einer Lücke für das Ladekabel
+  - Schreibtisch-Ordner (mittel): drei Fächer für Hefte und ein Block für acht Stifte
+  - Zerlegbares Regal (anspruchsvoll): mit Gewindebuchsen verschraubt, der Erwachsene sichert es an der Wand
+- **4 neue Abzeichen**, jetzt sind es 33.
+- **Materialliste zum Abhaken:** Antippen, was schon bereitliegt oder im Einkaufswagen ist.
+- **Trocknungs-Uhr:** Bei Schritten mit Wartezeit stellt ihr eine Uhr. Hugo meldet sich mit einem Ton, solange die App offen ist.
+- **Der Bildschirm bleibt an**, während ihr einen Bauschritt anseht (wenn das Gerät das unterstützt).
+- **Schneller zum Start-Check:** Ein Knopf oben auf der Projektseite springt direkt hin. Ist der Check heute schon gemacht, geht es von dort gleich weiter.
+- **Fortschritt sichern und einspielen:** Unter „Für Erwachsene“ lässt sich eine Datei mit allen Haken und Abzeichen speichern und auf einem anderen Gerät einspielen. Vorhandenes bleibt dabei erhalten.
+- Behoben: „Weiterbauen“ auf der Startseite zeigt jetzt das Projekt, an dem ihr zuletzt gebaut habt.
+- Behoben: Nach dem Start-Check lassen sich die Schritte in der Liste sofort antippen.
+
 ## 0.4.0 – 07.12.2026
 - **Vier neue Projekte in der Profi-Werkstatt, diesmal für draußen und den Garten:**
   - Mühle-Brett (leicht): Spielbrett mit 24 gebohrten Mulden und 18 selbst gesägten Spielsteinen, mit Spielregeln

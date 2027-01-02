@@ -4,8 +4,10 @@ import { PROJECTS, TOOLS, BADGES, AMPEL, CHECK_ITEMS, MACHINE_CHECK_ITEMS, toolB
 import { art, toolArt } from './art.js';
 import * as store from './store.js';
 import { speak, stop, canSpeak } from './speak.js';
+import { keepAwake } from './wake.js';
+import { unlockSound, chime, fmtLeft } from './timer.js';
 
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
 
 const app = document.getElementById('app');
 const head = document.getElementById('head');
@@ -76,6 +78,50 @@ function checkItems(p) {
 
 function listHref(p) {
   return p.pro ? '#/profi' : '#/projekte';
+}
+
+// Materialliste in Gruppen: eine Zeile, die auf „:“ endet, gehört mit ihren „•“-Zeilen zusammen.
+// Abgehakt werden die einzelnen Zeilen, die Überschrift einer Gruppe schaltet alle auf einmal.
+function materialGroups(p) {
+  const groups = [];
+  for (const line of p.material) {
+    const g = groups[groups.length - 1];
+    if (line.startsWith('•') && g) g.subs.push(line);
+    else groups.push({ line, subs: [] });
+  }
+  return groups;
+}
+
+function materialLines(p) {
+  return materialGroups(p).reduce((all, g) => all.concat(g.subs.length ? g.subs : [g.line]), []);
+}
+
+function materialList(p) {
+  let i = 0;
+  const item = (line, lines, sub) => {
+    const on = lines.every(l => store.hasMaterial(p.id, l));
+    return `<li class="${sub ? 'sub' : ''}"><button class="matitem${on ? ' on' : ''}" data-mat="${i++}" aria-pressed="${on}">
+      <span class="tick" aria-hidden="true">✓</span><span>${line.replace(/^•\s*/, '')}</span></button></li>`;
+  };
+  return `<ul class="material">${materialGroups(p).map(g =>
+    item(g.line, g.subs.length ? g.subs : [g.line], false) + g.subs.map(s => item(s, [s], true)).join('')).join('')}</ul>`;
+}
+
+// Welche Zeilen ein Knopf der Materialliste schaltet, in der Reihenfolge der Knöpfe
+function materialTargets(p) {
+  return materialGroups(p).reduce((all, g) => all.concat([g.subs.length ? g.subs : [g.line]], g.subs.map(s => [s])), []);
+}
+
+function materialCount(p) {
+  const lines = materialLines(p);
+  const n = lines.filter(l => store.hasMaterial(p.id, l)).length;
+  const left = lines.length - n;
+  return {
+    n,
+    left,
+    text: left ? `${n} von ${lines.length} liegen bereit.` : '✓ Alles liegt bereit!',
+    hint: `🪵 Auf der Materialliste ${left === 1 ? 'ist noch 1 Punkt' : `sind noch ${left} Punkte`} offen. Habt ihr alles?`,
+  };
 }
 
 function projectCards(list) {
@@ -168,6 +214,7 @@ function viewProject(id) {
   const flash = ui.flash;
   ui.flash = '';
   const startLabel = done > 0 && !finished ? `Weiterbauen bei Schritt ${startIdx + 1} ▶` : 'Los geht’s! ▶';
+  const mat = materialCount(p);
   const checkLi = (c, i) => `
           <li><button class="checkitem${marks[i] ? ' on' : ''}" data-check="${i}" aria-pressed="${marks[i]}">
             <span class="tick" aria-hidden="true">✓</span><span class="ci" aria-hidden="true">${c.icon}</span><span>${c.text}</span></button></li>`;
@@ -184,11 +231,16 @@ function viewProject(id) {
         <div><h1>${p.name}</h1>
           <p class="meta">${level(p.level)} ${p.levelText} · ${p.time}</p>
           <p class="lead">${p.intro}</p>${sayBtn(p.name + '. ' + p.intro)}
-          ${progressBar(p)}</div>
+          ${progressBar(p)}
+          <p class="quick">${checked
+    ? `<button class="btn big primary" data-start>${startLabel}</button>`
+    : '<button class="btn primary" data-tocheck>Zum Start-Check ▼</button>'}</p></div>
       </section>
       ${flash ? `<p class="flash">${flash}</p>` : ''}
       <section class="box"><h2>🪵 Das brauchst du</h2>
-        <ul class="material">${p.material.map(m => `<li class="${m.startsWith('•') ? 'sub' : ''}">${m.replace(/^•\s*/, '')}</li>`).join('')}</ul>
+        <p class="small">Tipp an, was schon bereitliegt. <strong id="matcount">${mat.text}</strong></p>
+        ${materialList(p)}
+        <p class="matreset"${mat.n ? '' : ' hidden'}><button class="linkbtn" data-matreset>Alle Haken wegnehmen</button></p>
         ${adultBox(p.adult)}
       </section>
       <section class="box"><h2>🧰 Werkzeug</h2>
@@ -204,8 +256,9 @@ function viewProject(id) {
           <div><h2>Start-Check</h2><p>Bevor es losgeht, hakt ihr zusammen alles ab.</p></div></div>
         ${checked ? '<p class="ok">✓ Heute schon gecheckt.</p>' : ''}
         ${checkLists}
+        ${done ? '' : `<p class="hint" id="mathint"${mat.left ? '' : ' hidden'}>${mat.hint}</p>`}
         <button class="btn big primary" data-start ${allOk ? '' : 'disabled'}>${startLabel}</button>
-        <p class="hint"${allOk ? ' hidden' : ''}>Erst alles abhaken, dann geht es los.</p>
+        <p class="hint" id="checkhint"${allOk ? ' hidden' : ''}>Erst alles abhaken, dann geht es los.</p>
       </section>
       <section class="box"><h2>📋 Alle Schritte</h2>
         <ol class="steplist">${p.steps.map((s, i) => {
@@ -246,6 +299,7 @@ function viewStep(id, n) {
           <p class="big">${s.text}</p>
           ${sayBtn(s.title + '. ' + AMPEL[s.ampel].label + '. ' + s.text)}
           ${s.tools.length ? `<div class="chips">${s.tools.map(t => toolChip(t, `projekt/${id}/${n}`)).join('')}</div>` : ''}
+          ${s.wait ? `<div class="timer" id="timer">${timerBox(p, s)}</div>` : ''}
           ${adultBox(s.adult)}
         </div>
       </article>
@@ -255,6 +309,27 @@ function viewStep(id, n) {
       </div>
       ${done ? '<p class="undo">✓ Erledigt. <button class="linkbtn" data-undo>Doch noch nicht fertig? Haken wegnehmen</button></p>' : ''}`,
   };
+}
+
+// Trocknungs-Uhr im Schritt. `wait` im Schritt: { min, kind: 'leim' | 'oel' }
+const WAIT_DONE = {
+  leim: 'Der Leim hält jetzt, ihr könnt vorsichtig weiterbauen. Ganz fest ist er erst nach einem Tag.',
+  oel: 'Jetzt wischt ihr das übrige Öl mit dem Lappen ab.',
+};
+
+function minText(min) {
+  return min === 60 ? '1 Stunde' : `${min} Minuten`;
+}
+
+function timerBox(p, s) {
+  const end = store.timerEnd(p.id, s.id);
+  if (!end) {
+    return `<button class="btn" data-timer>⏱ Uhr stellen: ${minText(s.wait.min)}</button>
+      <p class="small">Hugo passt auf die Zeit auf. Er meldet sich, solange die App offen ist.</p>`;
+  }
+  return `<div class="hugo-s">${art('hugo')}</div>
+    <div><p class="clock" data-end="${end}">${fmtLeft(end - Date.now())}</p>
+      <button class="linkbtn" data-timerstop>Uhr anhalten</button></div>`;
 }
 
 function viewFinish(id) {
@@ -276,7 +351,7 @@ function viewFinish(id) {
         <p class="lead">Du hast ${p.yours} gebaut. Hugo ist richtig stolz auf dich!</p>
         ${sayBtn(text)}
         <div class="medalcard got">${medal(b)}<h3>${b.name}</h3></div>
-        <div class="row">
+        <div class="btnrow">
           <a class="btn big primary" href="${listHref(p)}">Noch etwas bauen</a>
           <a class="btn big" href="#/abzeichen">Meine Abzeichen</a>
         </div>
@@ -350,6 +425,7 @@ function viewAdults() {
       <section class="box"><h2>So funktioniert Holzwurm</h2>
         <p>Holzwurm begleitet Kinder von etwa 6 bis 10 Jahren beim Bauen mit Holz, immer zusammen mit einem Erwachsenen. Jedes Projekt hat eine Materialliste, einen Start-Check und Schritte mit Bild. Die Texte sprechen das Kind an. Hinweise für Erwachsene sind unter „👤 Für Erwachsene“ eingeklappt.</p>
         <p>Werkzeuge in den Schritten lassen sich antippen. Dann öffnet sich eine Karte: Was ist das, wie geht es, worauf muss man achten.</p>
+        <p>Die Materialliste lässt sich antippen und abhaken, zum Beispiel im Baumarkt. Bei Schritten mit Trockenzeit stellt ihr eine Uhr. Sie meldet sich nur, solange die App offen ist. In den Schritten bleibt der Bildschirm an, wenn das Gerät das unterstützt.</p>
         <p>Der Knopf 🔊 liest Texte mit der Stimme des Geräts vor. Ist nichts zu hören: Lautstärke und Stummschalter prüfen.</p>
       </section>
       <section class="box"><h2>🚦 Die Ampel</h2>
@@ -370,7 +446,7 @@ function viewAdults() {
           <li><strong>Rot:</strong> Kappsäge, Kantenfräse und große Bohrer (Forstnerbohrer) bedient der Erwachsene. Das Kind misst an, markiert und schaut mit Abstand zu.</li>
           <li><strong>Gelb:</strong> Stichsäge, Bohrmaschine, Schwingschleifer und Akkubohrer bedient das Kind selbst, ein Erwachsener steht direkt daneben.</li>
           <li>Ob ein Kind so weit ist, entscheiden Sie. Die Anleitungen der Maschinenhersteller gehen vor, und viele Hersteller sehen ihre Geräte nicht für Kinder vor. Im Zweifel einen Schritt selbst übernehmen.</li>
-          <li>Die Platten sind für Multiplex 15 mm berechnet. Viele Baumärkte schneiden sie passend zu.</li>
+          <li>Fast alle Platten sind für Multiplex 15 mm berechnet. Viele Baumärkte schneiden sie passend zu.</li>
         </ul>
       </section>
       <section class="box"><h2>Holz und Material</h2>
@@ -382,10 +458,16 @@ function viewAdults() {
           <li>Auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).</li>
           <li>„Zum Home-Bildschirm“ wählen.</li>
         </ol>
-        <p>Holzwurm braucht eine Internetverbindung.</p>
+        <p>Holzwurm läuft auch <strong>ohne Internet</strong>, zum Beispiel in der Garage oder im Keller. Dafür die App einmal mit Internet öffnen und kurz warten. Eine neue Version lädt sie still im Hintergrund und zeigt sie beim nächsten Öffnen.</p>
       </section>
       <section class="box"><h2>Fortschritt</h2>
         <p>Abgehakte Schritte und Abzeichen werden nur auf diesem Gerät im Browser gespeichert. Es gibt kein Konto, und nichts wird verschickt. Wer die Website-Daten im Browser löscht, löscht auch den Fortschritt.</p>
+        <p>Deshalb ab und zu <strong>sichern</strong>: Das legt eine kleine Datei an, am besten in iCloud Drive oder einem anderen sicheren Ort. Auf einem anderen Gerät lässt sie sich wieder <strong>einspielen</strong>. Dabei kommt beides zusammen, vorhandene Haken und Abzeichen bleiben.</p>
+        <div class="btnrow">
+          <button class="btn primary" data-export>Fortschritt sichern</button>
+          <label class="btn">Sicherung einspielen<input type="file" id="import" class="vh"></label>
+        </div>
+        <p class="ok" role="status" id="savemsg"></p>
         <button class="btn danger" data-reset>Fortschritt zurücksetzen</button>
       </section>
       <p class="version">Holzwurm · Version ${APP_VERSION}</p>`,
@@ -436,7 +518,16 @@ function route() {
   }
   if (!v) return;
   render(v);
+  keepAwake(!!currentStep());
+  tick();
   window.scrollTo(0, 0);
+}
+
+/** Seite neu zeichnen, ohne nach oben zu springen. */
+function refresh() {
+  const y = window.scrollY;
+  route();
+  window.scrollTo(0, y);
 }
 
 function go(hash) {
@@ -452,16 +543,18 @@ function showBadges(ids, then) {
   closeOverlay();
   const list = ids.map(badgeById).filter(Boolean);
   if (!list.length) { then(); return; }
+  showOverlay(`<p class="kicker">${list.length > 1 ? 'Neue Abzeichen!' : 'Neues Abzeichen!'}</p>
+      <div class="pop-medals">${list.map(b => `<div class="medalcard got">${medal(b)}<h3>${b.name}</h3></div>`).join('')}</div>
+      <button class="btn big primary" data-close>Juhu! ▶</button>`, then);
+}
+
+function showOverlay(html, then) {
   afterOverlay = then;
   const el = document.createElement('div');
   el.className = 'overlay';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.innerHTML = `<div class="pop">
-      <p class="kicker">${list.length > 1 ? 'Neue Abzeichen!' : 'Neues Abzeichen!'}</p>
-      <div class="pop-medals">${list.map(b => `<div class="medalcard got">${medal(b)}<h3>${b.name}</h3></div>`).join('')}</div>
-      <button class="btn big primary" data-close>Juhu! ▶</button>
-    </div>`;
+  el.innerHTML = `<div class="pop">${html}</div>`;
   document.body.appendChild(el);
   el.querySelector('[data-close]').focus();
 }
@@ -476,6 +569,93 @@ function closeOverlay(run = false) {
 
 document.body.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) closeOverlay(true);
+});
+
+// ---------- Trocknungs-Uhr ----------
+
+// Kleine Leiste am unteren Rand, solange eine Uhr läuft und man woanders in der App ist
+const pill = document.createElement('a');
+pill.className = 'timerpill';
+pill.hidden = true;
+document.body.appendChild(pill);
+
+function tick() {
+  const now = Date.now();
+  const list = store.timers();
+  const cur = currentStep();
+  const here = t => cur && cur.p.id === t.p.id && cur.n === t.n;
+
+  const clock = app.querySelector('.clock');
+  if (clock) clock.textContent = fmtLeft(+clock.dataset.end - now);
+
+  const other = list.find(t => t.end > now && !here(t));
+  pill.hidden = !other;
+  if (other) {
+    pill.href = stepHref(other.p, other.n - 1);
+    pill.textContent = `⏱ ${fmtLeft(other.end - now)} · ${other.p.name}`;
+  }
+
+  const over = list.find(t => t.end <= now);
+  // Ein offenes Abzeichen-Fenster geht vor, dann kommt die Uhr beim nächsten Takt dran
+  if (!over || document.querySelector('.overlay')) return;
+  store.stopTimer(over.p.id, over.s.id);
+  const box = here(over) && document.getElementById('timer');
+  if (box) box.innerHTML = timerBox(over.p, over.s);
+  chime();
+  showOverlay(`<p class="kicker">Die Zeit ist um!</p>
+      <div class="hugo-pop">${art('hugo')}</div>
+      <h2>${over.p.name}</h2>
+      <p>${WAIT_DONE[over.s.wait ? over.s.wait.kind : 'leim']}</p>
+      <button class="btn big primary" data-close>Weiter geht’s! ▶</button>`,
+  () => { if (!here(over)) go(stepHref(over.p, over.n - 1)); });
+}
+
+setInterval(tick, 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
+// Nach dem Neuladen braucht der Ton wieder einen Fingertipp
+document.body.addEventListener('click', () => { if (store.timers().length) unlockSound(); });
+
+// ---------- Fortschritt sichern ----------
+
+async function saveBackup() {
+  const name = `holzwurm-fortschritt-${store.today()}.json`;
+  const file = new File([store.exportData()], name, { type: 'application/json' });
+  // Auf iPad und Handy das Teilen-Menü („In Dateien sichern“), am PC ein normaler Download
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return 'Die Sicherung wurde weitergegeben.';
+    } catch (e) {
+      if (e.name === 'AbortError') return '';
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return `Gesichert als „${name}“ im Ordner Downloads.`;
+}
+
+async function loadBackup(file) {
+  const b = store.readBackup(await file.text());
+  if (!b) return 'Das ist keine Holzwurm-Sicherung. Es wurde nichts geändert.';
+  const what = `${b.steps} ${b.steps === 1 ? 'erledigter Schritt' : 'erledigte Schritte'} und ${b.medals} Abzeichen`;
+  if (!confirm(`Sicherung${b.saved ? ' vom ' + fmtDate(b.saved) : ''} einspielen? Darin: ${what}. Was auf diesem Gerät schon da ist, bleibt erhalten.`)) return '';
+  store.mergeBackup(b);
+  return `Eingespielt: ${what}.`;
+}
+
+app.addEventListener('change', async e => {
+  if (e.target.id !== 'import' || !e.target.files[0]) return;
+  const file = e.target.files[0];
+  let msg;
+  try { msg = await loadBackup(file); } catch (err) { msg = 'Die Datei ließ sich nicht lesen. Es wurde nichts geändert.'; }
+  e.target.value = '';
+  const el = document.getElementById('savemsg');
+  if (el) el.textContent = msg;
 });
 
 // ---------- Klicks in der Seite ----------
@@ -513,12 +693,67 @@ app.addEventListener('click', e => {
     b.classList.toggle('on', marks[i]);
     b.setAttribute('aria-pressed', marks[i]);
     const allOk = marks.every(Boolean);
-    app.querySelector('[data-start]').disabled = !allOk;
-    app.querySelector('.check .hint').hidden = allOk;
+    app.querySelector('.check [data-start]').disabled = !allOk;
+    document.getElementById('checkhint').hidden = allOk;
     if (allOk) {
       const earned = store.setChecked(id);
+      refresh(); // jetzt sind die Schritte in der Liste antippbar
+      const start = app.querySelector('.check [data-start]');
+      if (start) start.focus({ preventScroll: true });
       if (earned.length) showBadges(earned, () => {});
     }
+    return;
+  }
+
+  if (b.dataset.mat !== undefined || b.hasAttribute('data-matreset')) {
+    const p = projectById(location.hash.match(/^#\/projekt\/([^/?]+)/)[1]);
+    const targets = materialTargets(p);
+    if (b.dataset.mat === undefined) {
+      store.setMaterial(p.id, materialLines(p), false);
+    } else {
+      const lines = targets[+b.dataset.mat];
+      store.setMaterial(p.id, lines, !lines.every(l => store.hasMaterial(p.id, l)));
+    }
+    for (const el of app.querySelectorAll('[data-mat]')) {
+      const on = targets[+el.dataset.mat].every(l => store.hasMaterial(p.id, l));
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-pressed', on);
+    }
+    const c = materialCount(p);
+    document.getElementById('matcount').textContent = c.text;
+    app.querySelector('.matreset').hidden = !c.n;
+    const hint = document.getElementById('mathint');
+    if (hint) {
+      hint.textContent = c.hint;
+      hint.hidden = !c.left;
+    }
+    return;
+  }
+
+  if (b.hasAttribute('data-tocheck')) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('check').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    return;
+  }
+
+  if (b.hasAttribute('data-timer') || b.hasAttribute('data-timerstop')) {
+    const cur = currentStep();
+    if (!cur || !cur.s.wait) return;
+    if (b.hasAttribute('data-timer')) {
+      unlockSound();
+      store.startTimer(cur.p.id, cur.s.id, cur.s.wait.min);
+    } else {
+      store.stopTimer(cur.p.id, cur.s.id);
+    }
+    document.getElementById('timer').innerHTML = timerBox(cur.p, cur.s);
+    return;
+  }
+
+  if (b.hasAttribute('data-export')) {
+    saveBackup().then(msg => {
+      const el = document.getElementById('savemsg');
+      if (el) el.textContent = msg;
+    });
     return;
   }
 
@@ -563,3 +798,8 @@ app.addEventListener('click', e => {
 
 window.addEventListener('hashchange', route);
 route();
+
+// Offline-Modus: nur online (https), damit beim Entwickeln nie eine alte Version stört
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
